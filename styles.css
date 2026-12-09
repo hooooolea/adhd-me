@@ -605,7 +605,7 @@ button { cursor: pointer; }
   border-radius: 6px;
 }
 .note:focus { outline: none; background: rgba(255, 255, 255, 0.34); }
-.note::placeholder { color: var(--ink-faint); font-style: italic; }
+.note::placeholder { color: var(--ink-faint); font-style: italic; font-size: 13px; }
 
 /* ---------------- 弹层 ---------------- */
 
@@ -873,7 +873,8 @@ button { cursor: pointer; }
   .from-badge { font-size: 8px; padding: 1px 3px; }
   .note { font-size: 12px; line-height: 1.6; }
   .dl-line { font-size: 10px; }
-  .sec-body .empty { font-size: 10.5px; }
+  .sec-body .empty { font-size: 11px; }
+  .note::placeholder { font-size: 11px; }
 }
 
 /* 横屏：左右两栏，各自上下一半，铺满整屏 */
