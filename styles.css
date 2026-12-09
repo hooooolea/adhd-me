@@ -850,7 +850,11 @@ button { cursor: pointer; }
   .col-right { padding-left: 0; }
 
   .sec { padding: 13px 0; }
-  .sec-time, .sec-todo, .sec-goals, .sec-motivation, .sec-happiness { flex: none; }
+  .sec-time { min-height: 34vh; }
+  .sec-todo { min-height: 22vh; }
+  .sec-goals { min-height: 24vh; }
+  .sec-motivation { min-height: 18vh; }
+  .sec-happiness { min-height: 18vh; }
   .sec-body { overflow: visible; }
 }
 
@@ -864,6 +868,11 @@ button { cursor: pointer; }
   .col-right { padding-left: 12px; }
 
   .sec { padding: 10px 0; }
+  .sec-time { min-height: 46vh; }
+  .sec-todo { min-height: 34vh; }
+  .sec-goals { min-height: 34vh; }
+  .sec-motivation { min-height: 24vh; }
+  .sec-happiness { min-height: 24vh; }
   .t-time { width: 70px; }
 }
 
