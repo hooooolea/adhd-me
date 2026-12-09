@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# 打包 macOS 菜单栏版「我的本子」
+# 用法：bash mac/build.sh
+
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
+APP="$HERE/我的本子.app"
+BIN="$APP/Contents/MacOS/MenuBarPlanner"
+MODULE_CACHE="/tmp/adhdme-swift-module-cache"
+
+mkdir -p "$MODULE_CACHE"
+
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/site"
+
+# 把网页一起打进 App，避免 macOS 隐私权限挡住读取桌面文件
+cp "$ROOT/index.html" "$ROOT/styles.css" "$ROOT/app.js" "$APP/Contents/Resources/site/"
+
+cat > "$APP/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>我的本子</string>
+  <key>CFBundleDisplayName</key><string>我的本子</string>
+  <key>CFBundleIdentifier</key><string>local.adhdme.menubar</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleExecutable</key><string>MenuBarPlanner</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSUIElement</key><true/>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+  </dict>
+  <key>SitePath</key><string>$ROOT</string>
+</dict>
+</plist>
+PLIST
+
+swiftc -O -target arm64-apple-macosx14.0 \
+  -module-cache-path "$MODULE_CACHE" \
+  -o "$BIN" "$HERE/MenuBarPlanner.swift" \
+  -framework AppKit -framework WebKit -framework Network
+
+codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
+
+echo "已生成：$APP"
+echo "运行：open \"$APP\""
