@@ -350,6 +350,36 @@ button { cursor: pointer; }
   font-family: "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
+.paper[data-font="xingkai"] {
+  font-family: "Xingkai SC", "STXingkai", "Kaiti SC", cursive;
+}
+.paper[data-font="hannotate"] {
+  font-family: "Hannotate SC", "STHannotate", "Hannotate TC", cursive;
+}
+.paper[data-font="hanzipen"] {
+  font-family: "HanziPen SC", "STHanziPen", "HanziPen TC", cursive;
+}
+.paper[data-font="baoli"] {
+  font-family: "Baoli SC", "STBaoli", "Kaiti SC", serif;
+}
+.paper[data-font="weibei"] {
+  font-family: "Weibei SC", "STWeibei", "Kaiti SC", serif;
+}
+
+/* 标题单独用艺术字体 */
+.paper[data-title-font="xingkai"] .date-line,
+.paper[data-title-font="xingkai"] .sec-head h3 { font-family: "Xingkai SC", "STXingkai", "Kaiti SC", cursive; }
+.paper[data-title-font="hannotate"] .date-line,
+.paper[data-title-font="hannotate"] .sec-head h3 { font-family: "Hannotate SC", "STHannotate", "Hannotate TC", cursive; }
+.paper[data-title-font="hanzipen"] .date-line,
+.paper[data-title-font="hanzipen"] .sec-head h3 { font-family: "HanziPen SC", "STHanziPen", "HanziPen TC", cursive; }
+.paper[data-title-font="baoli"] .date-line,
+.paper[data-title-font="baoli"] .sec-head h3 { font-family: "Baoli SC", "STBaoli", "Kaiti SC", serif; }
+.paper[data-title-font="weibei"] .date-line,
+.paper[data-title-font="weibei"] .sec-head h3 { font-family: "Weibei SC", "STWeibei", "Kaiti SC", serif; }
+.paper[data-title-font="script"] .date-line,
+.paper[data-title-font="script"] .sec-head h3 { font-family: "Snell Roundhand", "Brush Script MT", "Zapfino", cursive; }
+
 /* ---------------- 页眉 ---------------- */
 
 .page-head {
@@ -726,6 +756,17 @@ button { cursor: pointer; }
 .font-opt[data-font="serif"] { font-family: "Songti SC", "STSong", "SimSun", serif; }
 .font-opt[data-font="mono"] { font-family: ui-monospace, Menlo, monospace; }
 .font-opt[data-font="round"] { font-family: "Yuanti SC", "YouYuan", sans-serif; }
+.font-opt[data-font="xingkai"],
+.font-opt[data-title-font="xingkai"] { font-family: "Xingkai SC", "STXingkai", "Kaiti SC", cursive; }
+.font-opt[data-font="hannotate"],
+.font-opt[data-title-font="hannotate"] { font-family: "Hannotate SC", "STHannotate", "Hannotate TC", cursive; }
+.font-opt[data-font="hanzipen"],
+.font-opt[data-title-font="hanzipen"] { font-family: "HanziPen SC", "STHanziPen", "HanziPen TC", cursive; }
+.font-opt[data-font="baoli"],
+.font-opt[data-title-font="baoli"] { font-family: "Baoli SC", "STBaoli", "Kaiti SC", serif; }
+.font-opt[data-font="weibei"],
+.font-opt[data-title-font="weibei"] { font-family: "Weibei SC", "STWeibei", "Kaiti SC", serif; }
+.font-opt[data-title-font="script"] { font-family: "Snell Roundhand", "Brush Script MT", "Zapfino", cursive; }
 
 .check-line { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-soft); }
 

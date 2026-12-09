@@ -11,6 +11,7 @@
   var DEFAULT_SETTINGS = {
     paper: 'grid',
     font: 'hand',
+    titleFont: '',
     grain: true,
     autoTemplate: false,
     texture: ''
@@ -194,6 +195,7 @@
   var deferDate = $('defer-date');
   var paperSwatches = $('paper-swatches');
   var fontOptions = $('font-options');
+  var titleFontOptions = $('title-font-options');
   var optGrain = $('opt-grain');
   var optTexture = $('opt-texture');
   var quickText = $('quick-text');
@@ -325,6 +327,7 @@
   function renderTheme() {
     paper.setAttribute('data-paper', store.settings.paper || 'grid');
     paper.setAttribute('data-font', store.settings.font || 'hand');
+    paper.setAttribute('data-title-font', store.settings.titleFont || '');
     paper.classList.toggle('grain', !!store.settings.grain);
 
     if (store.settings.texture) {
@@ -354,7 +357,22 @@
     { id: 'sans', label: '清秀' },
     { id: 'serif', label: '宋体' },
     { id: 'round', label: '圆体' },
-    { id: 'mono', label: '等宽' }
+    { id: 'mono', label: '等宽' },
+    { id: 'xingkai', label: '行楷' },
+    { id: 'hannotate', label: '手札' },
+    { id: 'hanzipen', label: '翩翩' },
+    { id: 'baoli', label: '报隶' },
+    { id: 'weibei', label: '魏碑' }
+  ];
+
+  var TITLE_FONTS = [
+    { id: '', label: '同正文' },
+    { id: 'xingkai', label: '行楷' },
+    { id: 'hannotate', label: '手札' },
+    { id: 'hanzipen', label: '翩翩' },
+    { id: 'baoli', label: '报隶' },
+    { id: 'weibei', label: '魏碑' },
+    { id: 'script', label: '英文花体' }
   ];
 
   function renderSettingsUI() {
@@ -368,6 +386,11 @@
     fontOptions.innerHTML = FONTS.map(function (f) {
       var on = store.settings.font === f.id ? ' is-on' : '';
       return '<button class="font-opt' + on + '" data-font="' + f.id + '">' + f.label + '</button>';
+    }).join('');
+
+    titleFontOptions.innerHTML = TITLE_FONTS.map(function (f) {
+      var on = (store.settings.titleFont || '') === f.id ? ' is-on' : '';
+      return '<button class="font-opt' + on + '" data-title-font="' + f.id + '">' + f.label + '</button>';
     }).join('');
   }
 
@@ -388,6 +411,13 @@
 
   function setFont(id) {
     store.settings.font = id;
+    save();
+    renderTheme();
+    renderSettingsUI();
+  }
+
+  function setTitleFont(id) {
+    store.settings.titleFont = id || '';
     save();
     renderTheme();
     renderSettingsUI();
@@ -941,6 +971,9 @@
 
     var sw = el.closest('[data-paper]');
     if (sw) { setPaper(sw.dataset.paper); return; }
+
+    var tfo = el.closest('[data-title-font]');
+    if (tfo) { setTitleFont(tfo.getAttribute('data-title-font')); return; }
 
     var fo = el.closest('[data-font]');
     if (fo) { setFont(fo.dataset.font); return; }
