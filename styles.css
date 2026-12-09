@@ -4,16 +4,16 @@
    ============================================================ */
 
 :root {
-  --ink: #34312a;
-  --ink-soft: #6d6759;
-  --ink-faint: #a49c8a;
+  --ink: #1f1b15;
+  --ink-soft: #4a4336;
+  --ink-faint: #857c68;
   --accent: #c8503f;
   --accent-soft: #e9b9ad;
   --desk: #e7e1d2;
   --sidebar-bg: #f2ead8;
   --sidebar-line: rgba(90, 78, 56, 0.16);
-  --line: rgba(96, 84, 60, 0.16);
-  --line-strong: rgba(96, 84, 60, 0.26);
+  --line: rgba(70, 58, 34, 0.3);
+  --line-strong: rgba(70, 58, 34, 0.45);
   --radius: 12px;
   --shadow: 0 18px 40px -18px rgba(60, 48, 28, 0.45), 0 2px 6px rgba(60, 48, 28, 0.08);
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
@@ -400,7 +400,7 @@ button { cursor: pointer; }
   min-width: 0;
 }
 
-.col-left { border-right: 1.5px solid var(--line); padding-right: 22px; }
+.col-left { border-right: 1.5px solid var(--line-strong); padding-right: 22px; }
 .col-right { padding-left: 22px; }
 
 .sec {
@@ -409,7 +409,7 @@ button { cursor: pointer; }
   min-height: 0;
   padding: 14px 0;
 }
-.sec + .sec { border-top: 1.5px solid var(--line); }
+.sec + .sec { border-top: 1.5px solid var(--line-strong); }
 
 .sec-time { flex: 1.2; }
 .sec-todo { flex: 1; }
@@ -845,7 +845,7 @@ button { cursor: pointer; }
   .date-line .weekday { font-size: 13px; }
 
   .sections { grid-template-columns: 1fr 1fr; }
-  .col-left { border-right: 1.5px solid var(--line); padding-right: 8px; }
+  .col-left { border-right: 1.5px solid var(--line-strong); padding-right: 8px; }
   .col-right { padding-left: 8px; }
 
   .sec { padding: 9px 0; }
