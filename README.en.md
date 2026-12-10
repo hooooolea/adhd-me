@@ -59,7 +59,7 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 - **Daily template** — save a day as a template, then apply it to a blank day in one click. You can also enable "apply automatically when opening a blank day".
 - **Date archive** — days with entries have a dot in the left calendar; click one to go back to that day. A recent-days list sits below it.
 - **Language** — switch between Chinese and English in Settings; buttons, hints and dialogs follow.
-- **Launch animation** — a warm light sweeps across the adhd-me wordmark before the planner fades in.
+- **Launch animation** — the adhd-me wordmark rises letter by letter on a soft watercolor wash before the planner fades in.
 
 ### Appearance
 

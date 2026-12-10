@@ -1451,7 +1451,7 @@
     setTimeout(function () {
       splash.classList.add('hide');
       setTimeout(function () { splash.remove(); }, 460);
-    }, 2300);
+    }, 1900);
   }
 
   function init() {
