@@ -6,7 +6,7 @@
 
 一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。数据只存在你自己的设备里。
 
-![桌面版](screenshots/core.png)
+<p align="center"><img src="screenshots/core.png" alt="桌面版" width="560"></p>
 
 **目录**：[快速开始](#快速开始) · [特性](#特性) · [使用指南](#使用指南) · [手机端布局](#手机端布局) · [macOS 桌面版](#macos-桌面版) · [项目结构](#项目结构) · [开发与发布](#开发与发布) · [数据与备份](#数据与备份) · [已知限制](#已知限制) · [后续可以做的](#后续可以做的)
 
@@ -18,7 +18,7 @@
 
 手机可以扫这个码：
 
-![二维码](screenshots/qr.png)
+<p align="center"><img src="screenshots/qr.png" alt="二维码" width="120"></p>
 
 > 在线版打不开时，可以改用下面的本地方式。
 
@@ -72,7 +72,7 @@ open "mac/我的本子.app"
   - 标题：同正文 / 行楷 / 手札 / 翩翩 / 报隶 / 魏碑 / 英文花体
 - **桌面端字号**已整体放大，手机上则自动压缩以放下双栏。
 
-![艺术字体](screenshots/art-font.png)
+<p align="center"><img src="screenshots/art-font.png" alt="艺术字体" width="560"></p>
 
 ## 使用指南
 
@@ -114,7 +114,7 @@ open "mac/我的本子.app"
 
 | 竖屏 | 横屏 |
 | --- | --- |
-| ![竖屏](screenshots/portrait.png) | ![横屏](screenshots/landscape.png) |
+| <img src="screenshots/portrait.png" alt="竖屏" width="220"> | <img src="screenshots/landscape.png" alt="横屏" width="340"> |
 
 ## macOS 桌面版
 
