@@ -70,7 +70,7 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
   - Heading: Same as body / Xingkai / Hannotate / HanziPen / Baoli / Weibei / English script
 - **Desktop text** is larger by default; mobile text is compacted to fit the two-column layout.
 
-<p align="center"><img src="screenshots/art-font.png" alt="Artistic heading font" width="560"></p>
+<p align="center"><img src="screenshots/settings.png" alt="Appearance & settings" width="560"></p>
 
 ## Usage
 
@@ -112,7 +112,7 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 
 | Portrait | Landscape |
 | --- | --- |
-| <img src="screenshots/portrait.png" alt="Portrait" width="220"> | <img src="screenshots/landscape.png" alt="Landscape" width="340"> |
+| <img src="screenshots/portrait-en.png" alt="Portrait" width="220"> | <img src="screenshots/landscape-en.png" alt="Landscape" width="340"> |
 
 ## macOS desktop app
 
