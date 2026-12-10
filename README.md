@@ -1,4 +1,4 @@
-# 我的本子 · 每日计划
+# adhd-me · 每日计划
 
 **[中文](README.md)** · [English](README.en.md)
 
@@ -34,7 +34,7 @@ python3 -m http.server 8000
 
 ```bash
 bash mac/build.sh
-open "mac/我的本子.app"
+open "mac/adhd-me.app"
 ```
 
 需要已安装 Xcode Command Line Tools（`swiftc`）。第一次被系统拦时右键 App →「打开」。
@@ -134,7 +134,11 @@ open "mac/我的本子.app"
 ├── app.js                  # 日期、五区交互、迁移、模板、备份、本地存储
 ├── mac/
 │   ├── MenuBarPlanner.swift # 桌面外壳（Swift + WKWebView）
+│   ├── AppIcon.icns         # 应用图标
 │   └── build.sh             # 打包脚本
+├── tests/run.js            # 41 项 UI 测试（jsdom）
+├── package.json            # npm test
+├── .github/workflows/test.yml # CI
 ├── screenshots/            # README 截图
 ├── README.md
 └── .gitignore              # 忽略打包出来的 .app 等
@@ -154,6 +158,13 @@ bash mac/build.sh
 
 脚本会重新编译 Swift、复制网页文件进 App 并做本地签名。改动网页后需要重新执行一次。
 
+### 跑测试
+
+```bash
+npm install
+npm test
+```
+
 ### 发布到 GitHub Pages
 
 仓库已开启 Pages（`main` 分支根目录）。更新流程：
@@ -164,7 +175,7 @@ git commit -m "update"
 git push
 ```
 
-Pages 通常 1 分钟内自动构建。页面里给 `styles.css` / `app.js` 带了版本号（`?v=N`），改样式后把 `N` 加一，可以让手机强制取新文件、避开缓存。
+Pages 通常 1 分钟内自动构建。页面里给 `styles.css` / `app.js` 带了版本号（`?v=N`），改样式或脚本后把 `N` 加一，可以让手机强制取新文件、避开缓存。
 
 ## 数据与备份
 

@@ -1,4 +1,4 @@
-// 我的本子 · macOS 桌面版
+// adhd-me · macOS 桌面版
 //
 // 标准窗口（红/黄/绿三个按钮），可调大小、最小化。
 // ⌘⇧M 或菜单「迷你窗口」：缩到屏幕右下角、置顶，只显示 To-Do。
@@ -136,7 +136,7 @@ final class LocalServer {
 
 // MARK: - App
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var window: NSWindow?
     private var webView: WKWebView?
     private var server: LocalServer?
@@ -180,9 +180,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     private func buildMenu() {
         let mainMenu = NSMenu()
-        let about = zh ? "关于 我的本子" : "About My Notebook"
+        let about = zh ? "关于 adhd-me" : "About adhd-me"
         let miniTitle = zh ? "迷你窗口" : "Mini window"
-        let quit = zh ? "退出 我的本子" : "Quit My Notebook"
+        let quit = zh ? "退出 adhd-me" : "Quit adhd-me"
         let editTitle = zh ? "编辑" : "Edit"
         let undo = zh ? "撤销" : "Undo"
         let redoTitle = zh ? "重做" : "Redo"
@@ -244,16 +244,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let web = WKWebView(frame: .zero, configuration: config)
         web.autoresizingMask = [.width, .height]
         web.navigationDelegate = self
+        web.uiDelegate = self
         if #available(macOS 13.3, *) { web.isInspectable = true }
         webView = web
 
+        let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 900)
+        let defaultWidth = min(1280, screenFrame.width - 40)
+        let defaultHeight = min(860, screenFrame.height - 40)
         let win = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
+            contentRect: NSRect(x: 0, y: 0, width: defaultWidth, height: defaultHeight),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
-        win.title = zh ? "我的本子" : "My Notebook"
+        win.title = "adhd-me"
         win.minSize = NSSize(width: 340, height: 420)
         win.contentView = web
         win.isReleasedWhenClosed = false
@@ -263,7 +267,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         if let saved = UserDefaults.standard.string(forKey: frameKey) {
             let rect = NSRectFromString(saved)
             if rect.width >= 1101, rect.height >= 500 {
-                win.setFrame(rect, display: false)
+                var f = rect
+                f.size.width = min(rect.width, screenFrame.width - 20)
+                f.size.height = min(rect.height, screenFrame.height - 20)
+                f.origin.x = max(screenFrame.minX, min(f.origin.x, screenFrame.maxX - f.size.width))
+                f.origin.y = max(screenFrame.minY, min(f.origin.y, screenFrame.maxY - f.size.height))
+                win.setFrame(f, display: false)
             } else {
                 win.center()
             }
@@ -295,14 +304,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             let h: CGFloat = min(560, vf.height - 24)
             let frame = NSRect(x: vf.maxX - w - 12, y: vf.minY + 12, width: w, height: h)
             window.setFrame(frame, display: true, animate: true)
-            window.title = zh ? "我的本子 · 迷你" : "My Notebook · Mini"
+            window.title = zh ? "adhd-me · 迷你" : "adhd-me · Mini"
         } else {
             window.level = .normal
             if let f = normalFrame {
                 window.setFrame(f, display: true, animate: true)
             }
             normalFrame = nil
-            window.title = zh ? "我的本子" : "My Notebook"
+            window.title = "adhd-me"
         }
 
         webView?.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))")
@@ -346,6 +355,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         shellLog("web didFinish")
+        webView.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))") { _, _ in }
+    }
+}
+
+// MARK: - 网页 alert / confirm
+
+extension AppDelegate {
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        let panel = NSAlert()
+        panel.messageText = message
+        panel.addButton(withTitle: zh ? "确定" : "OK")
+        panel.runModal()
+        completionHandler()
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        let panel = NSAlert()
+        panel.messageText = message
+        panel.addButton(withTitle: zh ? "确定" : "OK")
+        panel.addButton(withTitle: zh ? "取消" : "Cancel")
+        completionHandler(panel.runModal() == .alertFirstButtonReturn)
     }
 }
 

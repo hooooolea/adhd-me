@@ -1,4 +1,4 @@
-# My Notebook · Daily Planner
+# adhd-me · Daily Planner
 
 [中文](README.md) · **[English](README.en.md)**
 
@@ -34,7 +34,7 @@ You can also open `index.html` directly in Chrome. If data does not persist afte
 
 ```bash
 bash mac/build.sh
-open "mac/我的本子.app"
+open "mac/adhd-me.app"
 ```
 
 Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks it, right-click the app and choose **Open**.
@@ -118,7 +118,7 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 
 - A standard macOS window with **red / yellow / green** buttons: close, minimize, resize. Window size and position are remembered.
-- **Mini window**: menu **My Notebook → Mini window** or `⌘⇧M` shrinks it to the bottom-right corner, always on top, showing only the To-Do list. Press again to expand.
+- **Mini window**: menu **adhd-me → Mini window** or `⌘⇧M` shrinks it to the bottom-right corner, always on top, showing only the To-Do list. Press again to expand.
 - Closing the window quits the app; click the Dock icon to reopen it.
 - The **Edit** menu is present, so `⌘C / ⌘V / ⌘Z` work in inputs.
 - The web assets are bundled inside the app, so it can be moved to `/Applications`; it does not depend on the repository path and avoids macOS privacy prompts for Desktop files.
@@ -134,7 +134,11 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 ├── app.js                  # dates, five sections, migration, templates, backup, storage
 ├── mac/
 │   ├── MenuBarPlanner.swift # desktop shell (Swift + WKWebView)
+│   ├── AppIcon.icns         # app icon
 │   └── build.sh             # packaging script
+├── tests/run.js            # 41 UI tests (jsdom)
+├── package.json            # npm test
+├── .github/workflows/test.yml # CI
 ├── screenshots/            # README images
 ├── README.md               # Chinese
 ├── README.en.md            # English
@@ -155,6 +159,13 @@ bash mac/build.sh
 
 The script recompiles Swift, copies the web assets into the app, and ad-hoc signs it. Run it again after changing the web files.
 
+### Run tests
+
+```bash
+npm install
+npm test
+```
+
 ### Publish to GitHub Pages
 
 Pages is enabled for this repository (`main` branch, root). To update:
@@ -165,7 +176,7 @@ git commit -m "update"
 git push
 ```
 
-Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are referenced with a version query (`?v=N`); bump `N` after style changes to bypass mobile/browser caches.
+Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are referenced with a version query (`?v=N`); bump `N` after style or script changes to bypass mobile/browser caches.
 
 ## Data & backup
 

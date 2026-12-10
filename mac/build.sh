@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 打包 macOS 桌面版「我的本子」
+# 打包 macOS 桌面版「adhd-me」
 # 用法：bash mac/build.sh
 
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-APP="$HERE/我的本子.app"
+APP="$HERE/adhd-me.app"
 BIN="$APP/Contents/MacOS/MenuBarPlanner"
 MODULE_CACHE="/tmp/adhdme-swift-module-cache"
 
@@ -27,8 +27,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>我的本子</string>
-  <key>CFBundleDisplayName</key><string>我的本子</string>
+  <key>CFBundleName</key><string>adhd-me</string>
+  <key>CFBundleDisplayName</key><string>adhd-me</string>
   <key>CFBundleIdentifier</key><string>local.adhdme.menubar</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>

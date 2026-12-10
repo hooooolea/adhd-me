@@ -22,8 +22,8 @@
 
   var I18N = {
     zh: {
-      appName: '我的本子',
-      appTitle: '我的本子 · 每日计划',
+      appName: 'adhd-me',
+      appTitle: 'adhd-me · 每日计划',
       menu: '菜单',
       today: '回到今天',
       prevMonth: '上个月',
@@ -127,6 +127,7 @@
       alertExportFail: '导出失败：',
       alertInvalidBackup: '不是有效的备份文件',
       confirmImport: '导入会覆盖当前所有记录和设置，确定吗？',
+      confirmDelete: '删除这一条？',
       noUnfinished: '今天没有未完成的待办',
       noSelection: '没有选中要迁移的待办',
       alertSameDay: '迁到同一天没有意义，选一个别的日期吧。',
@@ -135,11 +136,16 @@
       templateSummary: '目标 {g} · 待办 {t} · 时间 {i}',
       mdEmpty: '（空白）',
       mdNoItems: '（空）',
-      mdPeriods: '（{n} 节）'
+      mdPeriods: '（{n} 节）',
+      mdTime: '## 时间',
+      mdGoals: '## 目标',
+      mdTodo: '## 待办',
+      mdMotivation: '## 动力',
+      mdHappiness: '## 小确幸'
     },
     en: {
-      appName: 'My Notebook',
-      appTitle: 'My Notebook · Daily Planner',
+      appName: 'adhd-me',
+      appTitle: 'adhd-me · Daily Planner',
       menu: 'Menu',
       today: 'Back to today',
       prevMonth: 'Previous month',
@@ -243,6 +249,7 @@
       alertExportFail: 'Export failed: ',
       alertInvalidBackup: 'Not a valid backup file',
       confirmImport: 'Importing will overwrite all current data. Continue?',
+      confirmDelete: 'Delete this item?',
       noUnfinished: 'No unfinished to-dos today',
       noSelection: 'No to-dos selected',
       alertSameDay: 'Pick a different day.',
@@ -251,7 +258,12 @@
       templateSummary: 'Goals {g} · To-dos {t} · Time {i}',
       mdEmpty: '(empty)',
       mdNoItems: '(none)',
-      mdPeriods: ' ({n} periods)'
+      mdPeriods: ' ({n} periods)',
+      mdTime: '## Time',
+      mdGoals: '## Goals',
+      mdTodo: '## To-Do',
+      mdMotivation: '## Motivation',
+      mdHappiness: '## Happiness'
     }
   };
 
@@ -369,6 +381,9 @@
 
   function save() {
     try {
+      Object.keys(store.days).forEach(function (ds) {
+        if (!hasContent(store.days[ds])) delete store.days[ds];
+      });
       localStorage.setItem(STORE_KEY, JSON.stringify(store));
       return true;
     } catch (e) {
@@ -778,7 +793,7 @@
     var out = ['# ' + dateStr + ' ' + weekdayOf(dateStr), ''];
     if (!d || !hasContent(d)) { out.push(t('mdEmpty')); return out.join('\n'); }
 
-    out.push('## Time');
+    out.push(t('mdTime'));
     if (d.time.length) {
       d.time.slice().sort(function (a, b) { return timeKey(a.start) - timeKey(b.start); }).forEach(function (it) {
         var line = [it.start, it.title, it.periods ? fill('mdPeriods', { n: it.periods }) : ''].filter(Boolean).join(' ');
@@ -786,7 +801,7 @@
       });
     } else { out.push('- ' + t('mdNoItems')); }
 
-    out.push('', '## Goals');
+    out.push('', t('mdGoals'));
     if (d.goals.length) {
       d.goals.forEach(function (g) {
         if (g.kind === 'count') {
@@ -797,13 +812,13 @@
       });
     } else { out.push('- ' + t('mdNoItems')); }
 
-    out.push('', '## To-Do');
+    out.push('', t('mdTodo'));
     if (d.todos.length) {
-      d.todos.forEach(function (t) { out.push('- [' + (t.done ? 'x' : ' ') + '] ' + t.text); });
+      d.todos.forEach(function (td) { out.push('- [' + (td.done ? 'x' : ' ') + '] ' + td.text); });
     } else { out.push('- ' + t('mdNoItems')); }
 
-    out.push('', '## Motivation', d.motivation || '');
-    out.push('', '## Happiness', d.happiness || '');
+    out.push('', t('mdMotivation'), d.motivation || '');
+    out.push('', t('mdHappiness'), d.happiness || '');
     return out.join('\n');
   }
 
@@ -819,6 +834,13 @@
       try {
         var obj = JSON.parse(String(reader.result));
         if (!obj || !obj.days || typeof obj.days !== 'object') throw new Error(t('alertInvalidBackup'));
+        var badDay = Object.keys(obj.days).some(function (k) {
+          return !/^\d{4}-\d{2}-\d{2}$/.test(k) ||
+            !obj.days[k] || typeof obj.days[k] !== 'object' || Array.isArray(obj.days[k]);
+        });
+        if (badDay || (obj.settings && (typeof obj.settings !== 'object' || Array.isArray(obj.settings)))) {
+          throw new Error(t('alertInvalidBackup'));
+        }
         if (!confirm(t('confirmImport'))) return;
         store.days = obj.days || {};
         store.settings = Object.assign({}, DEFAULT_SETTINGS, obj.settings || {});
@@ -1065,6 +1087,7 @@
     if (!item) return;
 
     if (act === 'del') {
+      if (!confirm(t('confirmDelete'))) return;
       day.time = day.time.filter(function (x) { return x.id !== id; });
       day.goals = day.goals.filter(function (x) { return x.id !== id; });
       day.todos = day.todos.filter(function (x) { return x.id !== id; });
@@ -1119,7 +1142,8 @@
     var kind = pendingDefer.kind;
     var id = pendingDefer.id;
     var to = deferDate.value;
-    if (!to || to === current) { pendingDefer = null; closeAllModals(); return; }
+    if (!to) return;
+    if (to === current) { alert(t('alertSameDay')); return; }
 
     var src = getDay(current, true);
     var dst = getDay(to, true);
@@ -1128,10 +1152,10 @@
     if (kind === 'todo') {
       for (var i = 0; i < src.todos.length; i++) {
         if (src.todos[i].id === id) {
-          var t = src.todos[i];
+          var td = src.todos[i];
           src.todos.splice(i, 1);
-          src.deferredLog.push({ kind: 'todo', text: t.text, to: to });
-          dst.todos.unshift({ id: uid(), text: t.text, done: false, deferredFrom: current });
+          src.deferredLog.push({ kind: 'todo', text: td.text, to: to });
+          dst.todos.unshift({ id: uid(), text: td.text, done: false, deferredFrom: current });
           moved = true;
           break;
         }

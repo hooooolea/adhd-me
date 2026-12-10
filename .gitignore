@@ -1,2 +1,4 @@
-mac/我的本子.app/
+mac/*.app/
 .DS_Store
+
+node_modules/
