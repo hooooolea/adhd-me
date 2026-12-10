@@ -4,9 +4,9 @@
    ============================================================ */
 
 :root {
-  --ink: #1f1b15;
-  --ink-soft: #4a4336;
-  --ink-faint: #857c68;
+  --ink: #16120d;
+  --ink-soft: #332d24;
+  --ink-faint: #6f6757;
   --accent: #c8503f;
   --accent-soft: #e9b9ad;
   --desk: #e7e1d2;
@@ -251,6 +251,7 @@ button { cursor: pointer; }
 /* ---- 纸张主题（全部代码生成） ---- */
 
 .paper[data-paper="grid"] {
+  --paper-solid: #fcfbf5;
   background-color: #fcfbf5;
   background-image:
     linear-gradient(rgba(86, 96, 104, 0.11) 1px, transparent 1px),
@@ -259,6 +260,7 @@ button { cursor: pointer; }
 }
 
 .paper[data-paper="lined"] {
+  --paper-solid: #fdfcf6;
   background-color: #fdfcf6;
   background-image:
     linear-gradient(90deg, rgba(200, 70, 55, 0.28) 0 1.5px, transparent 1.5px),
@@ -269,16 +271,19 @@ button { cursor: pointer; }
 }
 
 .paper[data-paper="dot"] {
+  --paper-solid: #fcfbf5;
   background-color: #fcfbf5;
   background-image: radial-gradient(rgba(86, 96, 104, 0.3) 1px, transparent 1.5px);
   background-size: 22px 22px;
 }
 
 .paper[data-paper="blank"] {
+  --paper-solid: #fbf7ea;
   background-color: #fbf7ea;
 }
 
 .paper[data-paper="kraft"] {
+  --paper-solid: #d8bd97;
   background-color: #d8bd97;
   background-image:
     radial-gradient(120% 80% at 18% 8%, rgba(255, 246, 226, 0.5), transparent 60%),
@@ -288,12 +293,29 @@ button { cursor: pointer; }
 }
 
 .paper[data-paper="aged"] {
+  --paper-solid: #f2ead4;
   background-color: #f2ead4;
   background-image:
     radial-gradient(150% 130% at 50% 0%, transparent 52%, rgba(126, 98, 52, 0.26) 100%),
     radial-gradient(42% 32% at 86% 14%, rgba(148, 116, 66, 0.14), transparent 70%),
     radial-gradient(34% 28% at 8% 88%, rgba(148, 116, 66, 0.12), transparent 70%),
     linear-gradient(0deg, rgba(120, 92, 50, 0.06), rgba(120, 92, 50, 0.06));
+}
+
+/* 让文字像写在纸上：用纸色给文字描一圈，挡住纸线 */
+.paper .date-line,
+.paper .sec-head h3,
+.paper .item input,
+.paper .note,
+.paper .prog,
+.paper .dl-line,
+.paper .from-badge,
+.paper .empty {
+  text-shadow: 0 0 2px var(--paper-solid, #fcfbf5), 0 0 4px var(--paper-solid, #fcfbf5);
+}
+
+.paper .note::placeholder {
+  text-shadow: 0 0 2px var(--paper-solid, #fcfbf5), 0 0 4px var(--paper-solid, #fcfbf5);
 }
 
 /* 纸纹颗粒（SVG 噪声，无图片文件） */
