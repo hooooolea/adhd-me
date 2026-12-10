@@ -66,11 +66,21 @@ body {
 }
 .splash-bg { animation: splash-pop 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .splash-word {
-  clip-path: inset(0 100% 0 0);
-  animation: splash-write 0.95s 0.15s cubic-bezier(0.35, 0.1, 0.25, 1) forwards;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, rgba(0, 0, 0, 0) 78%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 55%, rgba(0, 0, 0, 0) 78%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  animation: splash-write 1.25s 0.1s cubic-bezier(0.32, 0.62, 0.22, 1) forwards;
 }
 .splash.hide { opacity: 0; pointer-events: none; transition: opacity 0.42s ease; }
-@keyframes splash-write { to { clip-path: inset(0 0 0 0); } }
+@keyframes splash-write {
+  to {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
 @keyframes splash-pop {
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
