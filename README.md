@@ -4,6 +4,8 @@
 [![在线版](https://img.shields.io/badge/online-GitHub%20Pages-2ea44f?style=flat-square)](https://hooooolea.github.io/adhd-me/)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-桌面版)
 
+[English](README.en.md) · **中文**
+
 一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。数据只存在你自己的设备里。
 
 <p align="center"><img src="screenshots/core.png" alt="桌面版" width="560"></p>

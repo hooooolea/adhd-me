@@ -1,0 +1,199 @@
+# My Notebook · Daily Planner
+
+[![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
+[![Online](https://img.shields.io/badge/online-GitHub%20Pages-2ea44f?style=flat-square)](https://hooooolea.github.io/adhd-me/)
+[![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-desktop-app)
+
+[中文](README.md) · **English**
+
+A day-per-page, notebook-style planner with five sections — **Time / Goals / Motivation / To-Do / Happiness** — plus a date archive and appearance settings. Everything stays on your own device.
+
+<p align="center"><img src="screenshots/core.png" alt="Desktop" width="560"></p>
+
+**Contents**: [Quick start](#quick-start) · [Features](#features) · [Usage](#usage) · [Mobile layout](#mobile-layout) · [macOS desktop app](#macos-desktop-app) · [Project structure](#project-structure) · [Development & publishing](#development--publishing) · [Data & backup](#data--backup) · [Known limitations](#known-limitations) · [Roadmap](#roadmap)
+
+## Quick start
+
+### Online
+
+<https://hooooolea.github.io/adhd-me/>
+
+Scan the code with your phone:
+
+<p align="center"><img src="screenshots/qr.png" alt="QR" width="120"></p>
+
+> If the online version does not open, use the local option below.
+
+### Local
+
+Requires Python 3:
+
+```bash
+cd adhd-me
+python3 -m http.server 8000
+# open http://127.0.0.1:8000
+```
+
+You can also open `index.html` directly in Chrome. If data does not persist after a refresh, use the local server approach instead (Safari has stricter storage rules for `file://`).
+
+### macOS desktop app
+
+```bash
+bash mac/build.sh
+open "mac/我的本子.app"
+```
+
+Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks it, right-click the app and choose **Open**.
+
+## Features
+
+### Five sections
+
+| Section | What it is for |
+| --- | --- |
+| **Time** | Time + task + periods, e.g. `9:50 马原 3`. 24-hour input, auto-sorted, can be checked off |
+| **Goals** | Countable goals (e.g. "5 new words", tap `＋1`) or check-in goals (e.g. "drink water") |
+| **Motivation** | One line of motivation for the day |
+| **To-Do** | A simple task list with checkboxes |
+| **Happiness** | Small good things from today |
+
+### Everyday interactions
+
+- **One page per day** — move to the previous/next day or jump back to today; each day has its own data.
+- **Migration** — tap `→` on a single item to move it to another day; use **Migrate** next to the To-Do title to select several at once. The original page keeps an `→ 3-4` trace, and the target day shows "migrated from x-x".
+- **Quick capture** — press the `＋` button in the bottom-right corner or hit `N`, type one line, and send it to today's To-Do or Happiness.
+- **Daily template** — save a day as a template, then apply it to a blank day in one click. You can also enable "apply automatically when opening a blank day".
+- **Date archive** — days with entries have a dot in the left calendar; click one to go back to that day. A recent-days list sits below it.
+
+### Appearance
+
+- **Paper** — grid / lined / dotted / cream / kraft / aged. All six are generated with CSS + SVG, no image assets.
+- **Grain** — a procedural paper grain you can toggle, plus an optional uploaded texture overlay.
+- **Fonts** — body and heading fonts are configured separately.
+  - Body: Hand / Sans / Serif / Round / Mono / Xingkai / Hannotate / HanziPen / Baoli / Weibei
+  - Heading: Same as body / Xingkai / Hannotate / HanziPen / Baoli / Weibei / English script
+- **Desktop text** is larger by default; mobile text is compacted to fit the two-column layout.
+
+<p align="center"><img src="screenshots/art-font.png" alt="Artistic heading font" width="560"></p>
+
+## Usage
+
+### Daily flow
+
+1. Open the app — it shows today. Plan time blocks under **Time** and note errands under **To-Do**.
+2. Tap `＋1` or check items in **Goals** to track your small targets.
+3. Write a line to yourself in **Motivation** and note good things in **Happiness**.
+4. Move unfinished items with **Migration**; the original page keeps a trace.
+
+### Migration
+
+- **Single item**: tap `→` on a time entry or task, pick a date, done.
+- **Batch**: **Migrate** next to the To-Do title → tick the items → pick a date → migrate.
+- Migration traces are kept, so you can see what keeps getting pushed.
+
+### Quick capture
+
+- Tap `＋` in the bottom-right corner, or press `N` (it does not trigger while typing in an input).
+- Press Enter to send it to To-Do; or click **Add to Happiness**.
+
+### Daily template
+
+- Settings → Daily template → **Save today as template**.
+- On another day, click **Apply to today**, or enable **Apply automatically when opening a blank day**.
+
+### Backup
+
+- Settings → Data backup:
+  - **Export all (.json)** — a full backup for moving or reinstalling.
+  - **Export this day (.md)** — export the current page as Markdown.
+  - **Import backup** — restore a previously exported `.json` (this overwrites current data).
+
+## Mobile layout
+
+- **Portrait**: two columns, same as desktop — Time / To-Do on the left, Goals / Motivation / Happiness on the right, with dividers at desktop-like proportions.
+- **Landscape**: still two columns; each column is split into a top and bottom half and fills the screen.
+- On phones the text is compacted, the periods column is hidden, and long titles can be scrolled horizontally in their input.
+
+| Portrait | Landscape |
+| --- | --- |
+| <img src="screenshots/portrait.png" alt="Portrait" width="220"> | <img src="screenshots/landscape.png" alt="Landscape" width="340"> |
+
+## macOS desktop app
+
+Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
+
+- A standard macOS window with **red / yellow / green** buttons: close, minimize, resize. Window size and position are remembered.
+- **Mini window**: menu **My Notebook → Mini window** or `⌘⇧M` shrinks it to the bottom-right corner, always on top, showing only the To-Do list. Press again to expand.
+- Closing the window quits the app; click the Dock icon to reopen it.
+- The **Edit** menu is present, so `⌘C / ⌘V / ⌘Z` work in inputs.
+- The web assets are bundled inside the app, so it can be moved to `/Applications`; it does not depend on the repository path and avoids macOS privacy prompts for Desktop files.
+- The app runs a tiny static server on `127.0.0.1:17865` so browser storage is stable.
+- Data lives in the app's own WebKit storage and survives restarts. This is separate from your browser storage; use export/import to move data.
+
+## Project structure
+
+```text
+.
+├── index.html              # page structure
+├── styles.css              # layout, paper, fonts, mobile
+├── app.js                  # dates, five sections, migration, templates, backup, storage
+├── mac/
+│   ├── MenuBarPlanner.swift # desktop shell (Swift + WKWebView)
+│   └── build.sh             # packaging script
+├── screenshots/            # README images
+├── README.md               # Chinese
+├── README.en.md            # English
+└── .gitignore              # ignores the packaged .app, etc.
+```
+
+## Development & publishing
+
+### Edit the site
+
+Edit `index.html` / `styles.css` / `app.js` and open it through a local server to preview changes.
+
+### Rebuild the macOS app
+
+```bash
+bash mac/build.sh
+```
+
+The script recompiles Swift, copies the web assets into the app, and ad-hoc signs it. Run it again after changing the web files.
+
+### Publish to GitHub Pages
+
+Pages is enabled for this repository (`main` branch, root). To update:
+
+```bash
+git add -A
+git commit -m "update"
+git push
+```
+
+Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are referenced with a version query (`?v=N`); bump `N` after style changes to bypass mobile/browser caches.
+
+## Data & backup
+
+- All data lives in the browser's `localStorage`, keyed by date. Nothing is uploaded.
+- Data does not sync across browsers, devices, or after clearing browser data.
+- To move devices: **Export all (.json) → Import backup on the new device**.
+- Export a JSON file occasionally and keep it somewhere safe.
+
+## Known limitations
+
+- Data is local only and does not sync.
+- Clearing browser data will lose entries — keep backups.
+- The artistic fonts rely on macOS system fonts; iPhone / Android may not have them and will fall back to regular fonts.
+- On phones the two-column layout uses small type and hides the periods column.
+
+## Roadmap
+
+- Bundle an open-source Chinese handwriting font (e.g. Ma Shan Zheng, Long Cang) so phones can show artistic text too
+- Editable cover / signature title (a handwriting logo on a colored background)
+- Archive search, month view
+- Focus timer (Pomodoro)
+- Export to PDF
+
+## Notes
+
+A personal project, not released under an open-source license. Feel free to fork it for your own use.
