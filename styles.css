@@ -965,6 +965,8 @@ button { cursor: pointer; }
   .dl-line { font-size: 14.5px; }
   .from-badge { font-size: 12.5px; }
   .note { font-size: 18px; line-height: 1.85; }
+  .sec-body .empty { font-size: 15px; }
+  .note::placeholder { font-size: 15px; }
 
   .modal-card h3 { font-size: 20px; }
   .field { font-size: 15.5px; }
