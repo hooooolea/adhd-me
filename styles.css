@@ -54,7 +54,7 @@ body {
 }
 .splash-word {
   display: flex;
-  font-family: "Brush Script MT", "Snell Roundhand", cursive;
+  font-family: "Brush Script MT", "Snell Roundhand", "MaShanZheng", cursive;
   font-size: min(31vw, 220px);
   line-height: 1;
   white-space: nowrap;
@@ -427,6 +427,10 @@ button { cursor: pointer; }
   font-family: "Weibei SC", "STWeibei", "Kaiti SC", serif;
   --paper-font: "Weibei SC", "STWeibei", "Kaiti SC", serif;
 }
+.paper[data-font="brush"] {
+  font-family: "MaShanZheng", "Kaiti SC", cursive;
+  --paper-font: "MaShanZheng", "Kaiti SC", cursive;
+}
 
 
 /* 表单控件显式使用当前正文字体，避免 Safari/WKWebView 表单字体不继承 */
@@ -447,6 +451,8 @@ button { cursor: pointer; }
 .paper[data-title-font="baoli"] .sec-head h3 { font-family: "Baoli SC", "STBaoli", "Kaiti SC", serif; }
 .paper[data-title-font="weibei"] .date-line,
 .paper[data-title-font="weibei"] .sec-head h3 { font-family: "Weibei SC", "STWeibei", "Kaiti SC", serif; }
+.paper[data-title-font="brush"] .date-line,
+.paper[data-title-font="brush"] .sec-head h3 { font-family: "MaShanZheng", "Kaiti SC", cursive; }
 .paper[data-title-font="script"] .date-line,
 .paper[data-title-font="script"] .sec-head h3 { font-family: "Snell Roundhand", "Brush Script MT", "Zapfino", cursive; }
 
@@ -837,6 +843,8 @@ button { cursor: pointer; }
 .font-opt[data-font="weibei"],
 .font-opt[data-title-font="weibei"] { font-family: "Weibei SC", "STWeibei", "Kaiti SC", serif; }
 .font-opt[data-title-font="script"] { font-family: "Snell Roundhand", "Brush Script MT", "Zapfino", cursive; }
+.font-opt[data-font="brush"],
+.font-opt[data-title-font="brush"] { font-family: "MaShanZheng", "Kaiti SC", cursive; }
 
 .check-line { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-soft); }
 

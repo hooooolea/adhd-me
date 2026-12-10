@@ -21,6 +21,7 @@ cp "$HERE/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp "$ROOT/index.html" "$ROOT/styles.css" "$ROOT/app.js" \
    "$ROOT/favicon-32.png" "$ROOT/apple-touch-icon.png" \
    "$APP/Contents/Resources/site/"
+cp -R "$ROOT/fonts" "$APP/Contents/Resources/site/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

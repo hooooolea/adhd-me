@@ -26,7 +26,8 @@ func shellLog(_ message: String) {
 final class LocalServer {
     private let root: URL
     private var listener: NWListener?
-    private let candidates: [UInt16] = [17865, 17866, 17867, 17868, 17869]
+    // 固定端口：localStorage 按 origin 隔离，换端口会让用户以为数据丢了
+    private let candidates: [UInt16] = [17865]
     private var index = 0
     private let queue = DispatchQueue(label: "adhdme.local.server")
     var onReady: ((UInt16) -> Void)?
@@ -148,6 +149,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private let zh = (Locale.preferredLanguages.first ?? "en").hasPrefix("zh")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // 单实例：第二次打开直接激活已有窗口，避免抢端口
+        let bundleId = Bundle.main.bundleIdentifier ?? "local.adhdme.menubar"
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleId)
+            .filter { $0.processIdentifier != NSRunningApplication.current.processIdentifier }
+        if let other = others.first {
+            other.activate(options: [.activateAllWindows])
+            NSApp.terminate(nil)
+            return
+        }
         siteDir = AppDelegate.resolveSiteDir()
         shellLog("launch, site=\(siteDir.path)")
         buildMenu()
@@ -325,6 +335,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             DispatchQueue.main.async {
                 self?.port = port
                 self?.loadSite()
+            }
+        }
+        srv.onFail = { [weak self] in
+            DispatchQueue.main.async {
+                let zh = self?.zh ?? true
+                let alert = NSAlert()
+                alert.messageText = zh ? "adhd-me 无法启动本地服务" : "adhd-me could not start its local server"
+                alert.informativeText = zh
+                    ? "端口 17865 被占用。请关闭占用该端口的程序，或先退出已打开的 adhd-me，再重试。"
+                    : "Port 17865 is in use. Quit the app using it, or quit the other adhd-me instance, then try again."
+                alert.addButton(withTitle: zh ? "退出" : "Quit")
+                alert.runModal()
+                NSApp.terminate(nil)
             }
         }
         srv.start()

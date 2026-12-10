@@ -101,6 +101,7 @@
       fontWeibei: '魏碑',
       fontSame: '同正文',
       fontScript: '英文花体',
+      fontBrush: '毛笔',
       start: '开始',
       item: '事项',
       periodsField: '节 / 时',
@@ -222,6 +223,7 @@
       fontWeibei: 'Weibei',
       fontSame: 'Same as body',
       fontScript: 'Script',
+      fontBrush: 'Brush',
       start: 'Start',
       item: 'Task',
       periodsField: 'Periods',
@@ -652,7 +654,8 @@
     { id: 'hannotate', labelKey: 'fontHannotate' },
     { id: 'hanzipen', labelKey: 'fontHanzipen' },
     { id: 'baoli', labelKey: 'fontBaoli' },
-    { id: 'weibei', labelKey: 'fontWeibei' }
+    { id: 'weibei', labelKey: 'fontWeibei' },
+    { id: 'brush', labelKey: 'fontBrush' }
   ];
 
   var TITLE_FONTS = [
@@ -662,7 +665,8 @@
     { id: 'hanzipen', labelKey: 'fontHanzipen' },
     { id: 'baoli', labelKey: 'fontBaoli' },
     { id: 'weibei', labelKey: 'fontWeibei' },
-    { id: 'script', labelKey: 'fontScript' }
+    { id: 'script', labelKey: 'fontScript' },
+    { id: 'brush', labelKey: 'fontBrush' }
   ];
 
   function renderSettingsUI() {
