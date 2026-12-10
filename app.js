@@ -1435,6 +1435,25 @@
      启动
      ========================================================= */
 
+  function playSplash() {
+    var splash = $('splash');
+    if (!splash) return;
+    var reduce = false;
+    try {
+      reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {}
+    var seen = false;
+    try {
+      seen = sessionStorage.getItem('adhdme.splash') === '1';
+    } catch (e) {}
+    if (reduce || seen) { splash.remove(); return; }
+    try { sessionStorage.setItem('adhdme.splash', '1'); } catch (e) {}
+    setTimeout(function () {
+      splash.classList.add('hide');
+      setTimeout(function () { splash.remove(); }, 460);
+    }, 1500);
+  }
+
   function init() {
     load();
     var d = parse(current);
@@ -1442,6 +1461,7 @@
     calM = d.getMonth();
     maybeAutoTemplate(current);
     applyLanguage();
+    playSplash();
   }
 
   if (document.readyState === 'loading') {
