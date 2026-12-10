@@ -1,24 +1,47 @@
 # 我的本子 · 每日计划
 
-一个给自己用的「本子式」每日计划网站。一天一页，页面上是 **Time / Goals / Motivation / To-Do / Happiness** 五个区；左侧是日期存档和外观设置。数据只存在你自己的设备里。
+[![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
+[![在线版](https://img.shields.io/badge/online-GitHub%20Pages-2ea44f?style=flat-square)](https://hooooolea.github.io/adhd-me/)
+[![macOS](https://img.shields.io/badge/macOS-menu%20bar-111?style=flat-square&logo=apple)](#macos-菜单栏版)
 
-- **在线版**：<https://hooooolea.github.io/adhd-me/>（手机扫码见 [screenshots/qr.png](screenshots/qr.png)）
-- **macOS 菜单栏版**：点菜单栏图标，弹出一张纸。见 [macOS 菜单栏版](#macos-菜单栏版)
+一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。数据只存在你自己的设备里。
 
 ![桌面版](screenshots/core.png)
 
-## 目录
+**目录**：[快速开始](#快速开始) · [特性](#特性) · [使用指南](#使用指南) · [手机端布局](#手机端布局) · [macOS 菜单栏版](#macos-菜单栏版) · [项目结构](#项目结构) · [开发与发布](#开发与发布) · [数据与备份](#数据与备份) · [已知限制](#已知限制) · [后续可以做的](#后续可以做的)
 
-- [特性](#特性)
-- [快速开始](#快速开始)
-- [使用指南](#使用指南)
-- [手机端布局](#手机端布局)
-- [macOS 菜单栏版](#macos-菜单栏版)
-- [项目结构](#项目结构)
-- [开发与发布](#开发与发布)
-- [数据与备份](#数据与备份)
-- [已知限制](#已知限制)
-- [后续可以做的](#后续可以做的)
+## 快速开始
+
+### 在线访问（手机 / 电脑）
+
+<https://hooooolea.github.io/adhd-me/>
+
+手机可以扫这个码：
+
+![二维码](screenshots/qr.png)
+
+> 在线版打不开时，可以改用下面的本地方式。
+
+### 本地运行
+
+需要 Python 3：
+
+```bash
+cd adhd-me
+python3 -m http.server 8000
+# 浏览器打开 http://127.0.0.1:8000
+```
+
+也可以直接用 Chrome 打开 `index.html`；若发现刷新后数据没保存，请改用本地起服务方式（Safari 对 `file://` 的存储限制较多）。
+
+### macOS 菜单栏版
+
+```bash
+bash mac/build.sh
+open "mac/我的本子.app"
+```
+
+需要已安装 Xcode Command Line Tools（`swiftc`）。第一次被系统拦时右键 App →「打开」。
 
 ## 特性
 
@@ -50,39 +73,6 @@
 - **桌面端字号**已整体放大，手机上则自动压缩以放下双栏。
 
 ![艺术字体](screenshots/art-font.png)
-
-## 快速开始
-
-### 在线访问
-
-直接打开：<https://hooooolea.github.io/adhd-me/>
-
-手机可以扫这个码：
-
-![二维码](screenshots/qr.png)
-
-> 在线版打不开时，可以改用下面的本地方式。
-
-### 本地运行
-
-需要 Python 3：
-
-```bash
-cd adhd-me
-python3 -m http.server 8000
-# 浏览器打开 http://127.0.0.1:8000
-```
-
-也可以直接用 Chrome 打开 `index.html`；若发现刷新后数据没保存，请改用上面的本地起服务方式（Safari 对 `file://` 的存储限制较多）。
-
-### macOS 菜单栏版
-
-```bash
-bash mac/build.sh
-open "mac/我的本子.app"
-```
-
-需要已安装 Xcode Command Line Tools（`swiftc`）。也可以双击 `mac/我的本子.app`，第一次被系统拦时右键 →「打开」。
 
 ## 使用指南
 
