@@ -18,12 +18,6 @@
 
 <https://hooooolea.github.io/adhd-me/>
 
-手机可以扫这个码：
-
-<p align="center"><img src="screenshots/qr.png" alt="二维码" width="120"></p>
-
-> 在线版打不开时，可以改用下面的本地方式。
-
 ### 本地运行
 
 需要 Python 3：

@@ -18,12 +18,6 @@ A day-per-page, notebook-style planner with five sections — **Time / Goals / M
 
 <https://hooooolea.github.io/adhd-me/>
 
-Scan the code with your phone:
-
-<p align="center"><img src="screenshots/qr.png" alt="QR" width="120"></p>
-
-> If the online version does not open, use the local option below.
-
 ### Local
 
 Requires Python 3:
