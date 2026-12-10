@@ -1,6 +1,6 @@
 # 我的本子 · 每日计划
 
-一个给自己用的「本子式」每日计划网站。一天一页，页面上是 **Time / Goals / Motivation / To-Do / Happiness** 五个区；左侧是日期存档和外观设置。数据只存在你自己的设备里，不上传服务器。
+一个给自己用的「本子式」每日计划网站。一天一页，页面上是 **Time / Goals / Motivation / To-Do / Happiness** 五个区；左侧是日期存档和外观设置。数据只存在你自己的设备里。
 
 - **在线版**：<https://hooooolea.github.io/adhd-me/>（手机扫码见 [screenshots/qr.png](screenshots/qr.png)）
 - **macOS 菜单栏版**：点菜单栏图标，弹出一张纸。见 [macOS 菜单栏版](#macos-菜单栏版)
@@ -61,7 +61,7 @@
 
 ![二维码](screenshots/qr.png)
 
-> GitHub Pages 在国内偶尔会慢或打不开；打不开时可以改用下面的本地方式，或部署到国内主机。
+> 在线版打不开时，可以改用下面的本地方式。
 
 ### 本地运行
 
@@ -73,7 +73,7 @@ python3 -m http.server 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
 
-也可以直接用 Chrome 打开 `index.html`；若发现刷新后数据没保存，请改用上面的本地服务器方式（Safari 对 `file://` 的存储限制较多）。
+也可以直接用 Chrome 打开 `index.html`；若发现刷新后数据没保存，请改用上面的本地起服务方式（Safari 对 `file://` 的存储限制较多）。
 
 ### macOS 菜单栏版
 
@@ -157,7 +157,7 @@ open "mac/我的本子.app"
 
 ### 改网页
 
-改 `index.html` / `styles.css` / `app.js`，用本地服务器打开即可实时查看。
+改 `index.html` / `styles.css` / `app.js`，本地起服务打开即可实时查看。
 
 ### 重新打包 macOS App
 
@@ -192,7 +192,6 @@ Pages 通常 1 分钟内自动构建。页面里给 `styles.css` / `app.js` 带�
 - 清除浏览器数据会丢记录，务必保留备份。
 - 艺术字体依赖 macOS 系统字体；iPhone / Android 上可能没有同款，会回退成普通字体。
 - 手机双栏为了塞下布局，字号偏小，并隐藏了「节数」列。
-- GitHub Pages 在国内可能偏慢或不稳定。
 
 ## 后续可以做的
 
