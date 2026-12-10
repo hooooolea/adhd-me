@@ -824,7 +824,7 @@
         store.settings = Object.assign({}, DEFAULT_SETTINGS, obj.settings || {});
         store.template = obj.template || null;
         if (!save()) return;
-        renderAll();
+        applyLanguage();
         openSettings();
         showToast(t('toastImport'));
       } catch (e) {
