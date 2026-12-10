@@ -22,7 +22,6 @@
 
   var I18N = {
     zh: {
-      appName: 'adhd-me',
       appTitle: 'adhd-me · 每日计划',
       menu: '菜单',
       today: '回到今天',
@@ -144,7 +143,6 @@
       mdHappiness: '## 小确幸'
     },
     en: {
-      appName: 'adhd-me',
       appTitle: 'adhd-me · Daily Planner',
       menu: 'Menu',
       today: 'Back to today',

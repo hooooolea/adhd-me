@@ -111,24 +111,6 @@ button { cursor: pointer; }
   overflow-y: auto;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--ink);
-}
-
-.brand-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(200, 80, 63, 0.14);
-}
-
 .today-btn {
   border: 1px solid var(--sidebar-line);
   background: rgba(255, 255, 255, 0.55);
@@ -1012,7 +994,6 @@ button { cursor: pointer; }
 }
 
 @media (min-width: 1101px) {
-  .brand { font-size: 19px; }
   .today-btn { font-size: 15.5px; }
   .cal-head { font-size: 15.5px; }
   .cal-week span { font-size: 12.5px; }
