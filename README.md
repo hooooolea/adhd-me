@@ -2,13 +2,13 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
 [![在线版](https://img.shields.io/badge/online-GitHub%20Pages-2ea44f?style=flat-square)](https://hooooolea.github.io/adhd-me/)
-[![macOS](https://img.shields.io/badge/macOS-menu%20bar-111?style=flat-square&logo=apple)](#macos-菜单栏版)
+[![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-桌面版)
 
 一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。数据只存在你自己的设备里。
 
 ![桌面版](screenshots/core.png)
 
-**目录**：[快速开始](#快速开始) · [特性](#特性) · [使用指南](#使用指南) · [手机端布局](#手机端布局) · [macOS 菜单栏版](#macos-菜单栏版) · [项目结构](#项目结构) · [开发与发布](#开发与发布) · [数据与备份](#数据与备份) · [已知限制](#已知限制) · [后续可以做的](#后续可以做的)
+**目录**：[快速开始](#快速开始) · [特性](#特性) · [使用指南](#使用指南) · [手机端布局](#手机端布局) · [macOS 桌面版](#macos-桌面版) · [项目结构](#项目结构) · [开发与发布](#开发与发布) · [数据与备份](#数据与备份) · [已知限制](#已知限制) · [后续可以做的](#后续可以做的)
 
 ## 快速开始
 
@@ -34,7 +34,7 @@ python3 -m http.server 8000
 
 也可以直接用 Chrome 打开 `index.html`；若发现刷新后数据没保存，请改用本地起服务方式（Safari 对 `file://` 的存储限制较多）。
 
-### macOS 菜单栏版
+### macOS 桌面版
 
 ```bash
 bash mac/build.sh
@@ -116,14 +116,14 @@ open "mac/我的本子.app"
 | --- | --- |
 | ![竖屏](screenshots/portrait.png) | ![横屏](screenshots/landscape.png) |
 
-## macOS 菜单栏版
+## macOS 桌面版
 
 实现：`mac/MenuBarPlanner.swift`（Swift + WKWebView）。
 
-- 菜单栏出现一个本子图标：
-  - **左键**：弹出纸页浮窗（置顶、淡入），再点或点外面收起。
-  - **右键**：打开本子 / 重新载入 / 退出。
-  - 按 `Esc`：先关网页里的弹层，没有弹层时收起浮窗。
+- 标准 macOS 窗口，带**红 / 黄 / 绿**三个按钮：可关闭、最小化、缩放；窗口大小和位置会记住。
+- **迷你窗口**：菜单「迷你窗口」或 `⌘⇧M`，缩到屏幕右下角、置顶，只显示 To-Do；再按一次展开。
+- 关闭窗口即退出 App；点 Dock 图标可重新打开。
+- 带「编辑」菜单，输入框里 `⌘C / ⌘V / ⌘Z` 正常可用。
 - 网页文件会被一起打包进 App，App 可以拖进「应用程序」；不依赖仓库路径，也不会触发 macOS 对桌面文件的隐私拦截。
 - App 内运行一个只监听 `127.0.0.1:17865` 的极简静态服务，因此浏览器存储可以稳定保存。
 - 数据存在 App 自己的 WebKit 存储里，重启后仍在；它和浏览器是两套存储，需要时用「导出/导入」搬。
@@ -136,7 +136,7 @@ open "mac/我的本子.app"
 ├── styles.css              # 布局、纸张材质、字体、手机适配
 ├── app.js                  # 日期、五区交互、迁移、模板、备份、本地存储
 ├── mac/
-│   ├── MenuBarPlanner.swift # 菜单栏外壳（Swift + WKWebView）
+│   ├── MenuBarPlanner.swift # 桌面外壳（Swift + WKWebView）
 │   └── build.sh             # 打包脚本
 ├── screenshots/            # README 截图
 ├── README.md

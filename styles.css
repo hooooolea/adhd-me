@@ -977,3 +977,28 @@ button { cursor: pointer; }
   .sw-label { font-size: 13px; }
   #quick-text { font-size: 18px; }
 }
+
+/* ---------------- 迷你窗口（macOS 外壳用）：只显示 To-Do ---------------- */
+
+body.mini .sidebar,
+body.mini .menu-btn,
+body.mini .page-nav,
+body.mini .quick-fab,
+body.mini .sec-time,
+body.mini .sec-goals,
+body.mini .sec-motivation,
+body.mini .sec-happiness,
+body.mini .col-right { display: none !important; }
+
+body.mini .stage { padding: 10px; }
+
+body.mini .paper {
+  min-height: calc(100vh - 20px);
+  padding: 14px 16px 16px;
+  box-shadow: 0 16px 36px -24px rgba(0, 0, 0, 0.45);
+}
+
+body.mini .sections { grid-template-columns: 1fr; }
+body.mini .col-left { border-right: 0; padding-right: 0; }
+body.mini .sec-todo { flex: 1; }
+body.mini .sec-todo .sec-body { overflow-y: auto; }

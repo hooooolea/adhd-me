@@ -1,8 +1,7 @@
-// 我的本子 · macOS 菜单栏版
+// 我的本子 · macOS 桌面版
 //
-// 点菜单栏上的小图标，弹出一张纸（内嵌本网站的浮窗）。
-// 网站文件由本机一个只监听 127.0.0.1 的极简 HTTP 服务提供，
-// 这样浏览器的 localStorage 能稳定保存。
+// 标准窗口（红/黄/绿三个按钮），可调大小、最小化。
+// ⌘⇧M 或菜单「迷你窗口」：缩到屏幕右下角、置顶，只显示 To-Do。
 //
 // 编译：mac/build.sh
 
@@ -22,14 +21,14 @@ func shellLog(_ message: String) {
     }
 }
 
-// MARK: - 极简静态文件服务器
+// MARK: - 极简静态文件服务器（只监听 127.0.0.1）
 
 final class LocalServer {
     private let root: URL
-    private let queue = DispatchQueue(label: "adhdme.local.server")
     private var listener: NWListener?
     private let candidates: [UInt16] = [17865, 17866, 17867, 17868, 17869]
     private var index = 0
+    private let queue = DispatchQueue(label: "adhdme.local.server")
     var onReady: ((UInt16) -> Void)?
     var onFail: (() -> Void)?
 
@@ -91,6 +90,7 @@ final class LocalServer {
             if let q = path.firstIndex(of: "?") { path = String(path[..<q]) }
             path = path.removingPercentEncoding ?? path
             if path == "/" { path = "/index.html" }
+
             let fileURL = self.root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
             let rootPath = self.root.standardizedFileURL.path
             guard fileURL.path.hasPrefix(rootPath) else {
@@ -134,60 +134,31 @@ final class LocalServer {
     }
 }
 
-// MARK: - 能接收键盘的浮窗
-
-final class PlannerPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { false }
-}
-
 // MARK: - App
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate {
-    private var statusItem: NSStatusItem?
-    private var panel: PlannerPanel?
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+    private var window: NSWindow?
     private var webView: WKWebView?
     private var server: LocalServer?
     private var siteDir = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
     private var port: UInt16 = 0
-    private var pendingCommand: String?
-
-    private func log(_ message: String) {
-        shellLog(message)
-    }
+    private var miniMode = false
+    private var normalFrame: NSRect?
+    private let frameKey = "AdhdMeMainWindowFrameV2"
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         siteDir = AppDelegate.resolveSiteDir()
-        log("launch, site=\(siteDir.path)")
-        pendingCommand = AppDelegate.takeCommandFile()
-        buildStatusItem()
-        log("status item built")
-        buildPanel()
-        log("panel built")
+        shellLog("launch, site=\(siteDir.path)")
+        buildMenu()
+        buildWindow()
         startServer()
-        log("startServer called")
-
-        NotificationCenter.default.addObserver(
-            forName: NSApplication.didResignActiveNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            guard let self, let panel = self.panel, panel.isVisible else { return }
-            if panel.isKeyWindow { self.hidePanel() }
-        }
-
-        if CommandLine.arguments.contains("--show") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-                self?.showPanel()
-            }
-        }
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        false
+        true
     }
-
-    // MARK: 网站目录
 
     static func resolveSiteDir() -> URL {
         let bundle = Bundle.main
@@ -204,66 +175,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         return URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
     }
 
-    static func takeCommandFile() -> String? {
-        let url = URL(fileURLWithPath: "/tmp/adhdme-shell-cmd")
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        try? FileManager.default.removeItem(at: url)
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+    // MARK: 菜单
+
+    private func buildMenu() {
+        let mainMenu = NSMenu()
+
+        let appItem = NSMenuItem()
+        mainMenu.addItem(appItem)
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "关于 我的本子", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(.separator())
+        let mini = NSMenuItem(title: "迷你窗口", action: #selector(toggleMini), keyEquivalent: "m")
+        mini.keyEquivalentModifierMask = [.command, .shift]
+        mini.target = self
+        appMenu.addItem(mini)
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "退出 我的本子", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = appMenu
+
+        let editItem = NSMenuItem()
+        mainMenu.addItem(editItem)
+        let editMenu = NSMenu(title: "编辑")
+        editMenu.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = NSMenuItem(title: "重做", action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        editMenu.addItem(redo)
+        editMenu.addItem(.separator())
+        editMenu.addItem(withTitle: "剪切", action: Selector(("cut:")), keyEquivalent: "x")
+        editMenu.addItem(withTitle: "复制", action: Selector(("copy:")), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "粘贴", action: Selector(("paste:")), keyEquivalent: "v")
+        editMenu.addItem(withTitle: "全选", action: Selector(("selectAll:")), keyEquivalent: "a")
+        editItem.submenu = editMenu
+
+        let windowItem = NSMenuItem()
+        mainMenu.addItem(windowItem)
+        let windowMenu = NSMenu(title: "窗口")
+        windowMenu.addItem(withTitle: "最小化", action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: "缩放", action: #selector(NSWindow.zoom(_:)), keyEquivalent: "")
+        windowItem.submenu = windowMenu
+        NSApp.windowsMenu = windowMenu
+
+        NSApp.mainMenu = mainMenu
     }
 
-    // MARK: 菜单栏图标
+    // MARK: 窗口
 
-    private func buildStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = item.button {
-            if let img = NSImage(systemSymbolName: "note.text", accessibilityDescription: "我的本子") {
-                img.isTemplate = true
-                button.image = img
-            } else {
-                button.title = "本"
-            }
-            button.toolTip = "我的本子"
-            button.target = self
-            button.action = #selector(statusItemClicked(_:))
-            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        }
-        statusItem = item
-    }
-
-    @objc private func statusItemClicked(_ sender: Any?) {
-        if let event = NSApp.currentEvent, event.type == .rightMouseUp {
-            showContextMenu()
-        } else {
-            togglePanel()
-        }
-    }
-
-    private func showContextMenu() {
-        let menu = NSMenu()
-        let openItem = NSMenuItem(title: "打开本子", action: #selector(showPanelAction), keyEquivalent: "")
-        let reloadItem = NSMenuItem(title: "重新载入", action: #selector(reloadAction), keyEquivalent: "")
-        let quitItem = NSMenuItem(title: "退出", action: #selector(quitAction), keyEquivalent: "")
-        [openItem, reloadItem, quitItem].forEach { $0.target = self }
-        menu.addItem(openItem)
-        menu.addItem(reloadItem)
-        menu.addItem(.separator())
-        menu.addItem(quitItem)
-        statusItem?.menu = menu
-        statusItem?.button?.performClick(nil)
-        statusItem?.menu = nil
-    }
-
-    @objc private func showPanelAction() { showPanel() }
-    @objc private func quitAction() { NSApp.terminate(nil) }
-
-    @objc private func reloadAction() {
-        guard port != 0, let web = webView else { return }
-        web.load(URLRequest(url: URL(string: "http://127.0.0.1:\(port)/index.html")!))
-    }
-
-    // MARK: 浮窗
-
-    private func buildPanel() {
+    private func buildWindow() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         let uc = WKUserContentController()
@@ -271,54 +228,80 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         config.userContentController = uc
 
         let web = WKWebView(frame: .zero, configuration: config)
-        web.setValue(false, forKey: "drawsBackground")
         web.autoresizingMask = [.width, .height]
         web.navigationDelegate = self
         if #available(macOS 13.3, *) { web.isInspectable = true }
         webView = web
 
-        let container = NSView(frame: NSRect(x: 0, y: 0, width: 1000, height: 800))
-        container.wantsLayer = true
-        container.layer?.cornerRadius = 14
-        container.layer?.masksToBounds = true
-        container.layer?.backgroundColor = NSColor.clear.cgColor
-        web.frame = container.bounds
-        container.addSubview(web)
-
-        let p = PlannerPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 1000, height: 800),
-            styleMask: [.borderless],
+        let win = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
-        p.isOpaque = false
-        p.backgroundColor = .clear
-        p.hasShadow = true
-        p.level = .floating
-        p.isFloatingPanel = true
-        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        p.hidesOnDeactivate = false
-        p.contentView = container
-        panel = p
+        win.title = "我的本子"
+        win.minSize = NSSize(width: 340, height: 420)
+        win.contentView = web
+        win.isReleasedWhenClosed = false
+        win.delegate = self
+        win.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+
+        if let saved = UserDefaults.standard.string(forKey: frameKey) {
+            let rect = NSRectFromString(saved)
+            if rect.width >= 1101, rect.height >= 500 {
+                win.setFrame(rect, display: false)
+            } else {
+                win.center()
+            }
+        } else {
+            win.center()
+        }
+
+        window = win
     }
+
+    func windowDidMove(_ notification: Notification) { saveFrameIfNeeded() }
+    func windowDidResize(_ notification: Notification) { saveFrameIfNeeded() }
+
+    private func saveFrameIfNeeded() {
+        guard !miniMode, let window else { return }
+        UserDefaults.standard.set(NSStringFromRect(window.frame), forKey: frameKey)
+    }
+
+    @objc private func toggleMini() {
+        guard let window else { return }
+        miniMode.toggle()
+
+        if miniMode {
+            normalFrame = window.frame
+            window.level = .floating
+            let screen = window.screen ?? NSScreen.main
+            let vf = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1400, height: 900)
+            let w: CGFloat = 360
+            let h: CGFloat = min(560, vf.height - 24)
+            let frame = NSRect(x: vf.maxX - w - 12, y: vf.minY + 12, width: w, height: h)
+            window.setFrame(frame, display: true, animate: true)
+            window.title = "我的本子 · 迷你"
+        } else {
+            window.level = .normal
+            if let f = normalFrame {
+                window.setFrame(f, display: true, animate: true)
+            }
+            normalFrame = nil
+            window.title = "我的本子"
+        }
+
+        webView?.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))")
+    }
+
+    // MARK: 本地服务
 
     private func startServer() {
         let srv = LocalServer(root: siteDir)
         srv.onReady = { [weak self] port in
             DispatchQueue.main.async {
-                self?.log("server ready on \(port)")
                 self?.port = port
                 self?.loadSite()
-                self?.log("loadSite called")
-            }
-        }
-        srv.onFail = { [weak self] in
-            DispatchQueue.main.async {
-                self?.log("server failed to start")
-                self?.webView?.loadHTMLString(
-                    "<html><body style='font:16px -apple-system;padding:30px'>本地服务启动失败，请重新打开。</body></html>",
-                    baseURL: nil
-                )
             }
         }
         srv.start()
@@ -330,88 +313,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         web.load(URLRequest(url: URL(string: "http://127.0.0.1:\(port)/index.html")!))
     }
 
-    private func positionPanel() {
-        guard let p = panel, let screen = NSScreen.main else { return }
-        let vf = screen.visibleFrame
-        let w = min(1280, vf.width - 32)
-        let h = min(860, vf.height - 32)
-        p.setContentSize(NSSize(width: w, height: h))
-        p.setFrameOrigin(NSPoint(x: vf.maxX - w - 16, y: vf.maxY - h - 10))
-    }
-
-    @objc private func togglePanel() {
-        if let p = panel, p.isVisible { hidePanel() } else { showPanel() }
-    }
-
-    func showPanel() {
-        guard let p = panel, let web = webView else { return }
-        if web.url == nil, port != 0 { loadSite() }
-        positionPanel()
-        p.alphaValue = 0
-        p.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.18
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            p.animator().alphaValue = 1
-        }
-    }
-
-    func hidePanel() {
-        guard let p = panel, p.isVisible else { return }
-        NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 0.12
-            p.animator().alphaValue = 0
-        }, completionHandler: {
-            p.orderOut(nil)
-            p.alphaValue = 1
-        })
-    }
-
     // MARK: 网页 -> 外壳
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        if message.name == "shell", let body = message.body as? String, body == "hide" {
-            hidePanel()
+        if message.name == "shell" {
+            if let body = message.body as? String, body == "mini" {
+                toggleMini()
+            }
         }
     }
 
-    // MARK: 自检（--selftest）
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            window?.makeKeyAndOrderFront(nil)
+        }
+        return true
+    }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        log("web didFinish")
-        if let cmd = pendingCommand, cmd.hasPrefix("storagetest=") {
-            let mode = String(cmd.dropFirst("storagetest=".count))
-            pendingCommand = nil
-            let js = mode == "write"
-                ? "localStorage.setItem('adhdme.storagetest','ok'); localStorage.getItem('adhdme.storagetest')"
-                : "localStorage.getItem('adhdme.storagetest')"
-            webView.evaluateJavaScript(js) { result, error in
-                shellLog("STORAGETEST \(mode): \(String(describing: result)) err=\(error?.localizedDescription ?? "nil")")
-                NSApp.terminate(nil)
-            }
-            return
-        }
-        guard CommandLine.arguments.contains("--selftest") else { return }
-        webView.evaluateJavaScript(
-            "JSON.stringify({title:document.title,hasTime:!!document.querySelector('.sec-time'),paper:!!document.getElementById('paper'),body:(document.body&&document.body.innerText||'').slice(0,60)})"
-        ) { result, error in
-            print("SELFTEST:", result ?? "nil", error?.localizedDescription ?? "")
-            NSApp.terminate(nil)
-        }
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        log("web didFail: \(error.localizedDescription)")
-        print("NAV FAIL:", error.localizedDescription)
-        if CommandLine.arguments.contains("--selftest") { NSApp.terminate(nil) }
+        shellLog("web didFinish")
     }
 }
 
 // MARK: - 启动
 
 let app = NSApplication.shared
-app.setActivationPolicy(.accessory)
+app.setActivationPolicy(.regular)
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()
