@@ -70,7 +70,7 @@ open "mac/adhd-me.app"
   - 标题：同正文 / 行楷 / 手札 / 翩翩 / 报隶 / 魏碑 / 英文花体
 - **桌面端字号**已整体放大，手机上则自动压缩以放下双栏。
 
-<p align="center"><img src="screenshots/art-font.png" alt="艺术字体" width="560"></p>
+<p align="center"><img src="screenshots/settings.png" alt="外观与设置" width="560"></p>
 
 ## 使用指南
 

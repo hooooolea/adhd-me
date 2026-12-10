@@ -1437,6 +1437,16 @@
      启动
      ========================================================= */
 
+
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    // Mac 壳里跳过：避免缓存住旧资源
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shell) return;
+    var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!secure) return;
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
   function playSplash() {
     var splash = $('splash');
     if (!splash) return;
@@ -1464,6 +1474,7 @@
     maybeAutoTemplate(current);
     applyLanguage();
     playSplash();
+    registerSW();
   }
 
   if (document.readyState === 'loading') {

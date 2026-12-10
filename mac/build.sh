@@ -20,6 +20,7 @@ cp "$HERE/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 # 把网页一起打进 App，避免 macOS 隐私权限挡住读取桌面文件
 cp "$ROOT/index.html" "$ROOT/styles.css" "$ROOT/app.js" \
    "$ROOT/favicon-32.png" "$ROOT/apple-touch-icon.png" \
+   "$ROOT/manifest.webmanifest" "$ROOT/sw.js" "$ROOT/pwa-192.png" "$ROOT/pwa-512.png" \
    "$APP/Contents/Resources/site/"
 cp -R "$ROOT/fonts" "$APP/Contents/Resources/site/"
 
