@@ -145,6 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private var miniMode = false
     private var normalFrame: NSRect?
     private let frameKey = "AdhdMeMainWindowFrameV2"
+    private let zh = (Locale.preferredLanguages.first ?? "en").hasPrefix("zh")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         siteDir = AppDelegate.resolveSiteDir()
@@ -179,39 +180,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     private func buildMenu() {
         let mainMenu = NSMenu()
+        let about = zh ? "关于 我的本子" : "About My Notebook"
+        let miniTitle = zh ? "迷你窗口" : "Mini window"
+        let quit = zh ? "退出 我的本子" : "Quit My Notebook"
+        let editTitle = zh ? "编辑" : "Edit"
+        let undo = zh ? "撤销" : "Undo"
+        let redoTitle = zh ? "重做" : "Redo"
+        let cut = zh ? "剪切" : "Cut"
+        let copy = zh ? "复制" : "Copy"
+        let paste = zh ? "粘贴" : "Paste"
+        let selectAll = zh ? "全选" : "Select All"
+        let windowTitle = zh ? "窗口" : "Window"
+        let minimize = zh ? "最小化" : "Minimize"
+        let zoom = zh ? "缩放" : "Zoom"
 
         let appItem = NSMenuItem()
         mainMenu.addItem(appItem)
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "关于 我的本子", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: about, action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        let mini = NSMenuItem(title: "迷你窗口", action: #selector(toggleMini), keyEquivalent: "m")
+        let mini = NSMenuItem(title: miniTitle, action: #selector(toggleMini), keyEquivalent: "m")
         mini.keyEquivalentModifierMask = [.command, .shift]
         mini.target = self
         appMenu.addItem(mini)
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "退出 我的本子", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
 
         let editItem = NSMenuItem()
         mainMenu.addItem(editItem)
-        let editMenu = NSMenu(title: "编辑")
-        editMenu.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
-        let redo = NSMenuItem(title: "重做", action: Selector(("redo:")), keyEquivalent: "z")
+        let editMenu = NSMenu(title: editTitle)
+        editMenu.addItem(withTitle: undo, action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = NSMenuItem(title: redoTitle, action: Selector(("redo:")), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
         editMenu.addItem(redo)
         editMenu.addItem(.separator())
-        editMenu.addItem(withTitle: "剪切", action: Selector(("cut:")), keyEquivalent: "x")
-        editMenu.addItem(withTitle: "复制", action: Selector(("copy:")), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "粘贴", action: Selector(("paste:")), keyEquivalent: "v")
-        editMenu.addItem(withTitle: "全选", action: Selector(("selectAll:")), keyEquivalent: "a")
+        editMenu.addItem(withTitle: cut, action: Selector(("cut:")), keyEquivalent: "x")
+        editMenu.addItem(withTitle: copy, action: Selector(("copy:")), keyEquivalent: "c")
+        editMenu.addItem(withTitle: paste, action: Selector(("paste:")), keyEquivalent: "v")
+        editMenu.addItem(withTitle: selectAll, action: Selector(("selectAll:")), keyEquivalent: "a")
         editItem.submenu = editMenu
 
         let windowItem = NSMenuItem()
         mainMenu.addItem(windowItem)
-        let windowMenu = NSMenu(title: "窗口")
-        windowMenu.addItem(withTitle: "最小化", action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "缩放", action: #selector(NSWindow.zoom(_:)), keyEquivalent: "")
+        let windowMenu = NSMenu(title: windowTitle)
+        windowMenu.addItem(withTitle: minimize, action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: zoom, action: #selector(NSWindow.zoom(_:)), keyEquivalent: "")
         windowItem.submenu = windowMenu
         NSApp.windowsMenu = windowMenu
 
@@ -239,7 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             backing: .buffered,
             defer: false
         )
-        win.title = "我的本子"
+        win.title = zh ? "我的本子" : "My Notebook"
         win.minSize = NSSize(width: 340, height: 420)
         win.contentView = web
         win.isReleasedWhenClosed = false
@@ -281,14 +295,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             let h: CGFloat = min(560, vf.height - 24)
             let frame = NSRect(x: vf.maxX - w - 12, y: vf.minY + 12, width: w, height: h)
             window.setFrame(frame, display: true, animate: true)
-            window.title = "我的本子 · 迷你"
+            window.title = zh ? "我的本子 · 迷你" : "My Notebook · Mini"
         } else {
             window.level = .normal
             if let f = normalFrame {
                 window.setFrame(f, display: true, animate: true)
             }
             normalFrame = nil
-            window.title = "我的本子"
+            window.title = zh ? "我的本子" : "My Notebook"
         }
 
         webView?.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))")

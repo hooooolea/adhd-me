@@ -6,9 +6,257 @@
      ========================================================= */
 
   var STORE_KEY = 'adhdme.v1';
-  var WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  var WEEKDAYS = {
+    zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  };
+  var CAL_WEEK = {
+    zh: ['日', '一', '二', '三', '四', '五', '六'],
+    en: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+  };
+  var MONTHS = {
+    zh: ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  };
+
+  var I18N = {
+    zh: {
+      appName: '我的本子',
+      appTitle: '我的本子 · 每日计划',
+      menu: '菜单',
+      today: '回到今天',
+      prevMonth: '上个月',
+      nextMonth: '下个月',
+      prevDay: '前一天',
+      nextDay: '后一天',
+      archive: '日期存档',
+      appearance: '⚙ 外观与设置',
+      appearanceTitle: '纸张与字体',
+      noArchive: '还没有存档',
+      addTime: '添加时间条目',
+      addTodo: '添加待办',
+      addGoal: '添加目标',
+      migrate: '迁移',
+      migrateTitle: '迁移未完成的待办',
+      emptyTime: '加一件要做的事吧',
+      emptyGoal: '今天想达成点什么？',
+      emptyTodo: '把要做的事写下来',
+      phTitle: '做什么',
+      phPeriods: '节',
+      phGoal: '如 单词 5个',
+      phTodo: '要做的事',
+      phPeriodsExample: '如 3',
+      phMotivation: '今天为什么值得……',
+      phHappiness: '今天的小确幸……',
+      quick: '快速记一笔（N）',
+      done: '完成',
+      del: '删除',
+      migratedFrom: '迁移自 ',
+      cancel: '取消',
+      add: '添加',
+      date: '日期',
+      migrateTo: '迁到',
+      selectAll: '全选 / 全不选',
+      deferTitle: '迁移到哪一天？',
+      quickTitle: '快速记一笔',
+      phQuick: '随手写一句……',
+      addHappiness: '加到 Happiness',
+      addTodoBtn: '加到 To-Do',
+      settingsTitle: '外观与设置',
+      language: '语言',
+      paper: '纸张',
+      bodyFont: '正文字体',
+      headingFont: '标题字体',
+      grain: '纸纹颗粒（代码生成，无图片）',
+      texture: '纸纹图片叠加（可选）',
+      clear: '清除',
+      textureHint: '默认的代码纸纹已经够用；想要真实扫描纸感时再上传一张无缝纹理。',
+      dailyTemplate: '每日模板',
+      noTemplate: '还没有模板',
+      saveTemplate: '把今天存为模板',
+      applyTemplate: '套用到今天',
+      clearTemplate: '清空模板',
+      autoTemplate: '打开空白的一天时自动套用',
+      backup: '数据备份',
+      exportAll: '导出全部（.json）',
+      exportDay: '导出当天（.md）',
+      importBackup: '导入备份',
+      backupHint: '数据只在本机；建议偶尔导出一次备份。',
+      finish: '完成',
+      paperGrid: '方格',
+      paperLined: '横线',
+      paperDot: '点阵',
+      paperBlank: '米白',
+      paperKraft: '牛皮',
+      paperAged: '做旧',
+      fontHand: '手写',
+      fontSans: '清秀',
+      fontSerif: '宋体',
+      fontRound: '圆体',
+      fontMono: '等宽',
+      fontXingkai: '行楷',
+      fontHannotate: '手札',
+      fontHanzipen: '翩翩',
+      fontBaoli: '报隶',
+      fontWeibei: '魏碑',
+      fontSame: '同正文',
+      fontScript: '英文花体',
+      start: '开始',
+      item: '事项',
+      periodsField: '节 / 时',
+      content: '内容',
+      name: '名称',
+      type: '类型',
+      check: '打卡',
+      count: '计数',
+      target: '目标值',
+      toastBackup: '已导出备份',
+      toastDay: '已导出当天',
+      toastImport: '导入成功',
+      importFail: '导入失败：',
+      toastQuickTodo: '已加到今天的 To-Do',
+      toastQuickHappy: '已记到今天的 Happiness',
+      toastTemplateSaved: '已把今天存为模板',
+      toastTemplateApplied: '已套用模板（新增 {n} 项）',
+      toastTemplateAll: '模板里的内容都已在今天了',
+      toastTemplateCleared: '已清空模板',
+      alertNoTemplate: '还没有模板。先在某一天把想固定下来的内容「存为模板」。',
+      alertNoContent: '今天还没有内容，先记点东西再存模板吧。',
+      alertStorageFull: '浏览器本地存储已满，保存失败。可以换一张更小的纸纹图片，或清理一些旧记录。',
+      alertExportFail: '导出失败：',
+      alertInvalidBackup: '不是有效的备份文件',
+      confirmImport: '导入会覆盖当前所有记录和设置，确定吗？',
+      noUnfinished: '今天没有未完成的待办',
+      noSelection: '没有选中要迁移的待办',
+      alertSameDay: '迁到同一天没有意义，选一个别的日期吧。',
+      toastMigrated: '已迁移 {n} 项到 {d}',
+      noContentLabel: '（无内容）',
+      templateSummary: '目标 {g} · 待办 {t} · 时间 {i}',
+      mdEmpty: '（空白）',
+      mdNoItems: '（空）',
+      mdPeriods: '（{n} 节）'
+    },
+    en: {
+      appName: 'My Notebook',
+      appTitle: 'My Notebook · Daily Planner',
+      menu: 'Menu',
+      today: 'Back to today',
+      prevMonth: 'Previous month',
+      nextMonth: 'Next month',
+      prevDay: 'Previous day',
+      nextDay: 'Next day',
+      archive: 'Date archive',
+      appearance: '⚙ Appearance & settings',
+      appearanceTitle: 'Paper & fonts',
+      noArchive: 'No saved days yet',
+      addTime: 'Add time entry',
+      addTodo: 'Add to-do',
+      addGoal: 'Add goal',
+      migrate: 'Migrate',
+      migrateTitle: 'Migrate unfinished to-dos',
+      emptyTime: 'Add something to do',
+      emptyGoal: 'What do you want to achieve today?',
+      emptyTodo: 'Write down what to do',
+      phTitle: 'What',
+      phPeriods: 'per.',
+      phGoal: 'e.g. 5 new words',
+      phTodo: 'Something to do',
+      phPeriodsExample: 'e.g. 3',
+      phMotivation: 'Why is today worth it...',
+      phHappiness: 'Small joys from today...',
+      quick: 'Quick capture (N)',
+      done: 'Done',
+      del: 'Delete',
+      migratedFrom: 'Migrated from ',
+      cancel: 'Cancel',
+      add: 'Add',
+      date: 'Date',
+      migrateTo: 'Move to',
+      selectAll: 'Select all / none',
+      deferTitle: 'Move to which day?',
+      quickTitle: 'Quick capture',
+      phQuick: 'Write a quick line...',
+      addHappiness: 'Add to Happiness',
+      addTodoBtn: 'Add to To-Do',
+      settingsTitle: 'Appearance & settings',
+      language: 'Language',
+      paper: 'Paper',
+      bodyFont: 'Body font',
+      headingFont: 'Heading font',
+      grain: 'Paper grain (generated, no image)',
+      texture: 'Paper texture overlay (optional)',
+      clear: 'Clear',
+      textureHint: 'The generated grain is enough; upload a seamless texture for a scanned-paper look.',
+      dailyTemplate: 'Daily template',
+      noTemplate: 'No template yet',
+      saveTemplate: 'Save today as template',
+      applyTemplate: 'Apply to today',
+      clearTemplate: 'Clear template',
+      autoTemplate: 'Apply automatically on a blank day',
+      backup: 'Data backup',
+      exportAll: 'Export all (.json)',
+      exportDay: 'Export this day (.md)',
+      importBackup: 'Import backup',
+      backupHint: 'Local only; export a backup occasionally.',
+      finish: 'Done',
+      paperGrid: 'Grid',
+      paperLined: 'Lined',
+      paperDot: 'Dot grid',
+      paperBlank: 'Cream',
+      paperKraft: 'Kraft',
+      paperAged: 'Aged',
+      fontHand: 'Hand',
+      fontSans: 'Sans',
+      fontSerif: 'Serif',
+      fontRound: 'Round',
+      fontMono: 'Mono',
+      fontXingkai: 'Xingkai',
+      fontHannotate: 'Hannotate',
+      fontHanzipen: 'HanziPen',
+      fontBaoli: 'Baoli',
+      fontWeibei: 'Weibei',
+      fontSame: 'Same as body',
+      fontScript: 'Script',
+      start: 'Start',
+      item: 'Task',
+      periodsField: 'Periods',
+      content: 'Content',
+      name: 'Name',
+      type: 'Type',
+      check: 'Check-in',
+      count: 'Count',
+      target: 'Target',
+      toastBackup: 'Backup exported',
+      toastDay: 'Day exported',
+      toastImport: 'Imported',
+      importFail: 'Import failed: ',
+      toastQuickTodo: "Added to today's To-Do",
+      toastQuickHappy: "Added to today's Happiness",
+      toastTemplateSaved: 'Saved today as a template',
+      toastTemplateApplied: 'Template applied ({n} items added)',
+      toastTemplateAll: 'Everything from the template is already here',
+      toastTemplateCleared: 'Template cleared',
+      alertNoTemplate: 'No template yet. Save a day as a template first.',
+      alertNoContent: 'Today is empty — write something first.',
+      alertStorageFull: 'Browser storage is full. Save failed. Try a smaller texture image or remove some old entries.',
+      alertExportFail: 'Export failed: ',
+      alertInvalidBackup: 'Not a valid backup file',
+      confirmImport: 'Importing will overwrite all current data. Continue?',
+      noUnfinished: 'No unfinished to-dos today',
+      noSelection: 'No to-dos selected',
+      alertSameDay: 'Pick a different day.',
+      toastMigrated: 'Moved {n} item(s) to {d}',
+      noContentLabel: '(no content)',
+      templateSummary: 'Goals {g} · To-dos {t} · Time {i}',
+      mdEmpty: '(empty)',
+      mdNoItems: '(none)',
+      mdPeriods: ' ({n} periods)'
+    }
+  };
 
   var DEFAULT_SETTINGS = {
+    lang: 'zh',
     paper: 'grid',
     font: 'hand',
     titleFont: '',
@@ -53,7 +301,25 @@
     return (d.getMonth() + 1) + '-' + d.getDate();
   }
 
-  function weekdayOf(str) { return WEEKDAYS[parse(str).getDay()]; }
+  function L() { return store.settings.lang === 'en' ? 'en' : 'zh'; }
+
+  function t(key) {
+    var lang = L();
+    var dict = I18N[lang] || I18N.zh;
+    return dict[key] != null ? dict[key] : (I18N.zh[key] != null ? I18N.zh[key] : key);
+  }
+
+  function fill(key, vars) {
+    var s = t(key);
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        s = s.split('{' + k + '}').join(vars[k]);
+      });
+    }
+    return s;
+  }
+
+  function weekdayOf(str) { return WEEKDAYS[L()][parse(str).getDay()]; }
 
   function toMinutes(str) {
     var m = String(str || '').match(/^(\d{1,2})[:.：](\d{1,2})$/);
@@ -109,7 +375,7 @@
       console.warn('保存失败', e);
       if (!quotaWarned) {
         quotaWarned = true;
-        alert('浏览器本地存储已满，保存失败。可以换一张更小的纸纹图片，或清理一些旧记录。');
+        alert(t('alertStorageFull'));
       }
       return false;
     }
@@ -196,6 +462,7 @@
   var paperSwatches = $('paper-swatches');
   var fontOptions = $('font-options');
   var titleFontOptions = $('title-font-options');
+  var langOptions = $('lang-options');
   var optGrain = $('opt-grain');
   var optTexture = $('opt-texture');
   var quickText = $('quick-text');
@@ -215,10 +482,13 @@
   }
 
   function renderCal() {
+    renderCalWeek();
     var first = new Date(calY, calM, 1);
     var startDow = first.getDay();
     var daysInMonth = new Date(calY, calM + 1, 0).getDate();
-    calTitle.textContent = calY + ' 年 ' + (calM + 1) + ' 月';
+    calTitle.textContent = L() === 'en'
+      ? (MONTHS.en[calM] + ' ' + calY)
+      : (calY + ' 年 ' + (calM + 1) + ' 月');
 
     var html = '';
     for (var i = 0; i < startDow; i++) html += '<span class="cal-blank"></span>';
@@ -233,6 +503,13 @@
     calGrid.innerHTML = html;
   }
 
+  function renderCalWeek() {
+    var el = $('cal-week');
+    if (el) {
+      el.innerHTML = CAL_WEEK[L()].map(function (w) { return '<span>' + w + '</span>'; }).join('');
+    }
+  }
+
   function renderRecent() {
     var dates = Object.keys(store.days)
       .filter(function (ds) { return hasContent(store.days[ds]); })
@@ -240,7 +517,7 @@
       .slice(0, 10);
 
     if (!dates.length) {
-      recentList.innerHTML = '<li class="empty">还没有存档</li>';
+      recentList.innerHTML = '<li class="empty">' + esc(t('noArchive')) + '</li>';
       return;
     }
     recentList.innerHTML = dates.map(function (ds) {
@@ -270,47 +547,47 @@
   }
 
   function renderTimeItems(items) {
-    if (!items.length) return '<div class="empty">加一件要做的事吧</div>';
+    if (!items.length) return '<div class="empty">' + esc(t('emptyTime')) + '</div>';
     return '<ul class="list">' + items.map(function (it) {
       return '<li class="item time-item' + (it.done ? ' done' : '') + '" data-id="' + it.id + '">' +
-        '<button class="chk" data-act="toggle" title="完成">✓</button>' +
+        '<button class="chk" data-act="toggle" title="' + esc(t('done')) + '">✓</button>' +
         '<input class="t-time" type="text" inputmode="numeric" data-f="start" placeholder="9:50" value="' + esc(it.start) + '">' +
-        '<input class="t-title" type="text" data-f="title" placeholder="做什么" value="' + esc(it.title) + '">' +
-        '<input class="t-periods" type="text" data-f="periods" placeholder="节" value="' + esc(it.periods) + '">' +
-        '<button class="mini" data-act="defer" title="迁移">→</button>' +
-        '<button class="mini del" data-act="del" title="删除">×</button>' +
+        '<input class="t-title" type="text" data-f="title" placeholder="' + esc(t('phTitle')) + '" value="' + esc(it.title) + '">' +
+        '<input class="t-periods" type="text" data-f="periods" placeholder="' + esc(t('phPeriods')) + '" value="' + esc(it.periods) + '">' +
+        '<button class="mini" data-act="defer" title="' + esc(t('migrate')) + '">→</button>' +
+        '<button class="mini del" data-act="del" title="' + esc(t('del')) + '">×</button>' +
         '</li>';
     }).join('') + '</ul>';
   }
 
   function renderGoals(goals) {
-    if (!goals.length) return '<div class="empty">今天想达成点什么？</div>';
+    if (!goals.length) return '<div class="empty">' + esc(t('emptyGoal')) + '</div>';
     return '<ul class="list">' + goals.map(function (g) {
       var isCount = g.kind === 'count';
       var reached = isCount ? (g.progress || 0) >= g.target : !!g.done;
       var prog = isCount ? '<span class="prog">' + (g.progress || 0) + '/' + g.target + '</span>' : '';
       var plus = isCount ? '<button class="mini plus" data-act="plus" title="+1">＋1</button>' : '';
       return '<li class="item goal-item' + (reached ? ' done' : '') + '" data-id="' + g.id + '">' +
-        '<button class="chk" data-act="toggle" title="完成">✓</button>' +
+        '<button class="chk" data-act="toggle" title="' + esc(t('done')) + '">✓</button>' +
         '<input class="g-name" type="text" data-f="name" value="' + esc(g.name) + '">' +
         prog + plus +
-        '<button class="mini del" data-act="del" title="删除">×</button>' +
+        '<button class="mini del" data-act="del" title="' + esc(t('del')) + '">×</button>' +
         '</li>';
     }).join('') + '</ul>';
   }
 
   function renderTodos(todos) {
-    if (!todos.length) return '<div class="empty">把要做的事写下来</div>';
-    return '<ul class="list">' + todos.map(function (t) {
-      var badge = t.deferredFrom
-        ? '<span class="from-badge">迁移自 ' + fmtMD(t.deferredFrom) + '</span>'
+    if (!todos.length) return '<div class="empty">' + esc(t('emptyTodo')) + '</div>';
+    return '<ul class="list">' + todos.map(function (td) {
+      var badge = td.deferredFrom
+        ? '<span class="from-badge">' + esc(t('migratedFrom')) + fmtMD(td.deferredFrom) + '</span>'
         : '';
-      return '<li class="item todo-item' + (t.done ? ' done' : '') + '" data-id="' + t.id + '">' +
-        '<button class="chk" data-act="toggle" title="完成">✓</button>' +
-        '<input class="td-text" type="text" data-f="text" value="' + esc(t.text) + '">' +
+      return '<li class="item todo-item' + (td.done ? ' done' : '') + '" data-id="' + td.id + '">' +
+        '<button class="chk" data-act="toggle" title="' + esc(t('done')) + '">✓</button>' +
+        '<input class="td-text" type="text" data-f="text" value="' + esc(td.text) + '">' +
         badge +
-        '<button class="mini" data-act="defer" title="迁移">→</button>' +
-        '<button class="mini del" data-act="del" title="删除">×</button>' +
+        '<button class="mini" data-act="defer" title="' + esc(t('migrate')) + '">→</button>' +
+        '<button class="mini del" data-act="del" title="' + esc(t('del')) + '">×</button>' +
         '</li>';
     }).join('') + '</ul>';
   }
@@ -344,54 +621,65 @@
      ========================================================= */
 
   var PAPERS = [
-    { id: 'grid', label: '方格', style: 'background-color:#fcfbf5;background-image:linear-gradient(rgba(86,96,104,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(86,96,104,.2) 1px,transparent 1px);background-size:11px 11px;' },
-    { id: 'lined', label: '横线', style: 'background-color:#fdfcf6;background-image:repeating-linear-gradient(transparent 0 10px,rgba(86,96,104,.24) 10px 11px);' },
-    { id: 'dot', label: '点阵', style: 'background-color:#fcfbf5;background-image:radial-gradient(rgba(86,96,104,.42) 1px,transparent 1.4px);background-size:11px 11px;' },
-    { id: 'blank', label: '米白', style: 'background-color:#fbf7ea;' },
-    { id: 'kraft', label: '牛皮', style: 'background-color:#d8bd97;background-image:linear-gradient(115deg,rgba(160,120,72,.24),rgba(118,84,46,.22));' },
-    { id: 'aged', label: '做旧', style: 'background-color:#f2ead4;background-image:radial-gradient(140% 120% at 50% 0%,transparent 55%,rgba(126,98,52,.32) 100%);' }
+    { id: 'grid', labelKey: 'paperGrid', style: 'background-color:#fcfbf5;background-image:linear-gradient(rgba(86,96,104,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(86,96,104,.2) 1px,transparent 1px);background-size:11px 11px;' },
+    { id: 'lined', labelKey: 'paperLined', style: 'background-color:#fdfcf6;background-image:repeating-linear-gradient(transparent 0 10px,rgba(86,96,104,.24) 10px 11px);' },
+    { id: 'dot', labelKey: 'paperDot', style: 'background-color:#fcfbf5;background-image:radial-gradient(rgba(86,96,104,.42) 1px,transparent 1.4px);background-size:11px 11px;' },
+    { id: 'blank', labelKey: 'paperBlank', style: 'background-color:#fbf7ea;' },
+    { id: 'kraft', labelKey: 'paperKraft', style: 'background-color:#d8bd97;background-image:linear-gradient(115deg,rgba(160,120,72,.24),rgba(118,84,46,.22));' },
+    { id: 'aged', labelKey: 'paperAged', style: 'background-color:#f2ead4;background-image:radial-gradient(140% 120% at 50% 0%,transparent 55%,rgba(126,98,52,.32) 100%);' }
   ];
 
   var FONTS = [
-    { id: 'hand', label: '手写' },
-    { id: 'sans', label: '清秀' },
-    { id: 'serif', label: '宋体' },
-    { id: 'round', label: '圆体' },
-    { id: 'mono', label: '等宽' },
-    { id: 'xingkai', label: '行楷' },
-    { id: 'hannotate', label: '手札' },
-    { id: 'hanzipen', label: '翩翩' },
-    { id: 'baoli', label: '报隶' },
-    { id: 'weibei', label: '魏碑' }
+    { id: 'hand', labelKey: 'fontHand' },
+    { id: 'sans', labelKey: 'fontSans' },
+    { id: 'serif', labelKey: 'fontSerif' },
+    { id: 'round', labelKey: 'fontRound' },
+    { id: 'mono', labelKey: 'fontMono' },
+    { id: 'xingkai', labelKey: 'fontXingkai' },
+    { id: 'hannotate', labelKey: 'fontHannotate' },
+    { id: 'hanzipen', labelKey: 'fontHanzipen' },
+    { id: 'baoli', labelKey: 'fontBaoli' },
+    { id: 'weibei', labelKey: 'fontWeibei' }
   ];
 
   var TITLE_FONTS = [
-    { id: '', label: '同正文' },
-    { id: 'xingkai', label: '行楷' },
-    { id: 'hannotate', label: '手札' },
-    { id: 'hanzipen', label: '翩翩' },
-    { id: 'baoli', label: '报隶' },
-    { id: 'weibei', label: '魏碑' },
-    { id: 'script', label: '英文花体' }
+    { id: '', labelKey: 'fontSame' },
+    { id: 'xingkai', labelKey: 'fontXingkai' },
+    { id: 'hannotate', labelKey: 'fontHannotate' },
+    { id: 'hanzipen', labelKey: 'fontHanzipen' },
+    { id: 'baoli', labelKey: 'fontBaoli' },
+    { id: 'weibei', labelKey: 'fontWeibei' },
+    { id: 'script', labelKey: 'fontScript' }
   ];
 
   function renderSettingsUI() {
     paperSwatches.innerHTML = PAPERS.map(function (p) {
+      var label = t(p.labelKey);
       var on = store.settings.paper === p.id ? ' is-on' : '';
-      return '<button class="swatch' + on + '" data-paper="' + p.id + '" title="' + p.label + '">' +
+      return '<button class="swatch' + on + '" data-paper="' + p.id + '" title="' + esc(label) + '">' +
         '<span class="sw-preview" style="' + p.style + '"></span>' +
-        '<span class="sw-label">' + p.label + '</span></button>';
+        '<span class="sw-label">' + esc(label) + '</span></button>';
     }).join('');
 
     fontOptions.innerHTML = FONTS.map(function (f) {
       var on = store.settings.font === f.id ? ' is-on' : '';
-      return '<button class="font-opt' + on + '" data-font="' + f.id + '">' + f.label + '</button>';
+      return '<button class="font-opt' + on + '" data-font="' + f.id + '">' + esc(t(f.labelKey)) + '</button>';
     }).join('');
 
     titleFontOptions.innerHTML = TITLE_FONTS.map(function (f) {
       var on = (store.settings.titleFont || '') === f.id ? ' is-on' : '';
-      return '<button class="font-opt' + on + '" data-title-font="' + f.id + '">' + f.label + '</button>';
+      return '<button class="font-opt' + on + '" data-title-font="' + f.id + '">' + esc(t(f.labelKey)) + '</button>';
     }).join('');
+
+    if (langOptions) {
+      langOptions.innerHTML = ['zh', 'en'].map(function (id) {
+        var on = L() === id ? ' is-on' : '';
+        var label = id === 'zh' ? '中文' : 'English';
+        return '<button class="font-opt' + on + '" data-lang="' + id + '">' + label + '</button>';
+      }).join('');
+    }
+
+    updateTemplateUI();
   }
 
   function openSettings() {
@@ -423,6 +711,33 @@
     renderSettingsUI();
   }
 
+  function setLang(id) {
+    store.settings.lang = id === 'en' ? 'en' : 'zh';
+    save();
+    applyLanguage();
+    renderSettingsUI();
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = L() === 'en' ? 'en' : 'zh-CN';
+    document.title = t('appTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      var v = t(el.getAttribute('data-i18n-title'));
+      el.setAttribute('title', v);
+      el.setAttribute('aria-label', v);
+    });
+
+    renderCalWeek();
+    renderAll();
+  }
+
   /* =========================================================
      导出 / 导入
      ========================================================= */
@@ -440,7 +755,7 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
       return true;
     } catch (e) {
-      alert('导出失败：' + (e && e.message ? e.message : e));
+      alert(t('alertExportFail') + (e && e.message ? e.message : e));
       return false;
     }
   }
@@ -454,22 +769,22 @@
       template: store.template
     };
     if (download('adhd-me-backup-' + todayStr() + '.json', JSON.stringify(payload, null, 2), 'application/json')) {
-      showToast('已导出备份');
+      showToast(t('toastBackup'));
     }
   }
 
   function dayToMarkdown(dateStr) {
     var d = getDay(dateStr, false);
     var out = ['# ' + dateStr + ' ' + weekdayOf(dateStr), ''];
-    if (!d || !hasContent(d)) { out.push('（空白）'); return out.join('\n'); }
+    if (!d || !hasContent(d)) { out.push(t('mdEmpty')); return out.join('\n'); }
 
     out.push('## Time');
     if (d.time.length) {
       d.time.slice().sort(function (a, b) { return timeKey(a.start) - timeKey(b.start); }).forEach(function (it) {
-        var line = [it.start, it.title, it.periods ? '（' + it.periods + '节）' : ''].filter(Boolean).join(' ');
+        var line = [it.start, it.title, it.periods ? fill('mdPeriods', { n: it.periods }) : ''].filter(Boolean).join(' ');
         out.push('- ' + line + (it.done ? ' ✓' : ''));
       });
-    } else { out.push('- （空）'); }
+    } else { out.push('- ' + t('mdNoItems')); }
 
     out.push('', '## Goals');
     if (d.goals.length) {
@@ -480,12 +795,12 @@
           out.push('- ' + g.name + (g.done ? ' ✓' : ''));
         }
       });
-    } else { out.push('- （空）'); }
+    } else { out.push('- ' + t('mdNoItems')); }
 
     out.push('', '## To-Do');
     if (d.todos.length) {
       d.todos.forEach(function (t) { out.push('- [' + (t.done ? 'x' : ' ') + '] ' + t.text); });
-    } else { out.push('- （空）'); }
+    } else { out.push('- ' + t('mdNoItems')); }
 
     out.push('', '## Motivation', d.motivation || '');
     out.push('', '## Happiness', d.happiness || '');
@@ -494,7 +809,7 @@
 
   function exportDay() {
     if (download(current + '.md', dayToMarkdown(current), 'text/markdown;charset=utf-8')) {
-      showToast('已导出当天');
+      showToast(t('toastDay'));
     }
   }
 
@@ -503,17 +818,17 @@
     reader.onload = function () {
       try {
         var obj = JSON.parse(String(reader.result));
-        if (!obj || !obj.days || typeof obj.days !== 'object') throw new Error('不是有效的备份文件');
-        if (!confirm('导入会覆盖当前所有记录和设置，确定吗？')) return;
+        if (!obj || !obj.days || typeof obj.days !== 'object') throw new Error(t('alertInvalidBackup'));
+        if (!confirm(t('confirmImport'))) return;
         store.days = obj.days || {};
         store.settings = Object.assign({}, DEFAULT_SETTINGS, obj.settings || {});
         store.template = obj.template || null;
         if (!save()) return;
         renderAll();
         openSettings();
-        showToast('导入成功');
+        showToast(t('toastImport'));
       } catch (e) {
-        alert('导入失败：' + (e && e.message ? e.message : e));
+        alert(t('importFail') + (e && e.message ? e.message : e));
       }
     };
     reader.readAsText(file);
@@ -541,7 +856,7 @@
     save();
     closeAllModals();
     renderAll();
-    showToast(dest === 'happiness' ? '已记到今天的 Happiness' : '已加到今天的 To-Do');
+    showToast(dest === 'happiness' ? t('toastQuickHappy') : t('toastQuickTodo'));
   }
 
   var toastEl = null;
@@ -562,9 +877,13 @@
      ========================================================= */
 
   function templateSummary() {
-    var t = store.template;
-    if (!t) return '还没有模板';
-    return '目标 ' + ((t.goals || []).length) + ' · 待办 ' + ((t.todos || []).length) + ' · 时间 ' + ((t.time || []).length);
+    var tpl = store.template;
+    if (!tpl) return t('noTemplate');
+    return fill('templateSummary', {
+      g: (tpl.goals || []).length,
+      t: (tpl.todos || []).length,
+      i: (tpl.time || []).length
+    });
   }
 
   function updateTemplateUI() {
@@ -579,7 +898,7 @@
   function saveTemplateFromToday() {
     var d = getDay(current, false);
     if (!d || !hasContent(d)) {
-      alert('今天还没有内容，先记点东西再存模板吧。');
+      alert(t('alertNoContent'));
       return;
     }
     store.template = {
@@ -593,7 +912,7 @@
     };
     save();
     updateTemplateUI();
-    showToast('已把今天存为模板');
+    showToast(t('toastTemplateSaved'));
   }
 
   function applyTemplateItems(dateStr) {
@@ -633,13 +952,13 @@
 
   function applyTemplateTo(dateStr) {
     if (!store.template) {
-      alert('还没有模板。先在某一天把想固定下来的内容「存为模板」。');
+      alert(t('alertNoTemplate'));
       return;
     }
     var added = applyTemplateItems(dateStr);
     renderAll();
     updateTemplateUI();
-    showToast(added ? ('已套用模板（新增 ' + added + ' 项）') : '模板里的内容都已在今天了');
+    showToast(added ? fill('toastTemplateApplied', { n: added }) : t('toastTemplateAll'));
   }
 
   function maybeAutoTemplate(dateStr) {
@@ -669,22 +988,22 @@
   function openAddModal(kind) {
     addKind = kind;
     if (kind === 'time') {
-      addTitle.textContent = '添加时间条目';
+      addTitle.textContent = t('addTime');
       addFields.innerHTML =
-        '<label class="field"><span>开始</span><input type="text" inputmode="numeric" id="f-start" placeholder="9:50"></label>' +
-        '<label class="field"><span>事项</span><input type="text" id="f-title" placeholder="做什么"></label>' +
-        '<label class="field"><span>节 / 时</span><input type="text" id="f-periods" placeholder="如 3"></label>';
+        '<label class="field"><span>' + esc(t('start')) + '</span><input type="text" inputmode="numeric" id="f-start" placeholder="9:50"></label>' +
+        '<label class="field"><span>' + esc(t('item')) + '</span><input type="text" id="f-title" placeholder="' + esc(t('phTitle')) + '"></label>' +
+        '<label class="field"><span>' + esc(t('periodsField')) + '</span><input type="text" id="f-periods" placeholder="' + esc(t('phPeriodsExample')) + '"></label>';
     } else if (kind === 'todo') {
-      addTitle.textContent = '添加待办';
+      addTitle.textContent = t('addTodo');
       addFields.innerHTML =
-        '<label class="field"><span>内容</span><input type="text" id="f-text" placeholder="要做的事"></label>';
+        '<label class="field"><span>' + esc(t('content')) + '</span><input type="text" id="f-text" placeholder="' + esc(t('phTodo')) + '"></label>';
     } else {
-      addTitle.textContent = '添加目标';
+      addTitle.textContent = t('addGoal');
       addFields.innerHTML =
-        '<label class="field"><span>名称</span><input type="text" id="g-name" placeholder="如 单词 5个"></label>' +
-        '<label class="field"><span>类型</span><select id="g-kind">' +
-        '<option value="check">打卡</option><option value="count">计数</option></select></label>' +
-        '<label class="field" id="g-target-wrap" style="display:none"><span>目标值</span>' +
+        '<label class="field"><span>' + esc(t('name')) + '</span><input type="text" id="g-name" placeholder="' + esc(t('phGoal')) + '"></label>' +
+        '<label class="field"><span>' + esc(t('type')) + '</span><select id="g-kind">' +
+        '<option value="check">' + esc(t('check')) + '</option><option value="count">' + esc(t('count')) + '</option></select></label>' +
+        '<label class="field" id="g-target-wrap" style="display:none"><span>' + esc(t('target')) + '</span>' +
         '<input type="number" id="g-target" min="1" value="5"></label>';
       var sel = $('g-kind');
       if (sel) {
@@ -844,15 +1163,15 @@
 
   function openMigrate() {
     var d = getDay(current, false);
-    var items = d ? d.todos.filter(function (t) { return !t.done; }) : [];
+    var items = d ? d.todos.filter(function (td) { return !td.done; }) : [];
     if (!items.length) {
-      showToast('今天没有未完成的待办');
+      showToast(t('noUnfinished'));
       return;
     }
-    migrateList.innerHTML = items.map(function (t) {
+    migrateList.innerHTML = items.map(function (td) {
       return '<label class="migrate-item">' +
-        '<input type="checkbox" data-mid="' + t.id + '" checked>' +
-        '<span>' + esc(t.text || '（无内容）') + '</span></label>';
+        '<input type="checkbox" data-mid="' + td.id + '" checked>' +
+        '<span>' + esc(td.text || t('noContentLabel')) + '</span></label>';
     }).join('');
     migrateDate.value = addDays(current, 1);
     openModal('modal-migrate');
@@ -868,12 +1187,12 @@
   function doMigrate() {
     var to = migrateDate.value;
     if (!to) return;
-    if (to === current) { alert('迁到同一天没有意义，选一个别的日期吧。'); return; }
+    if (to === current) { alert(t('alertSameDay')); return; }
     var ids = [];
     migrateList.querySelectorAll('input[data-mid]').forEach(function (b) {
       if (b.checked) ids.push(b.getAttribute('data-mid'));
     });
-    if (!ids.length) { showToast('没有选中要迁移的待办'); return; }
+    if (!ids.length) { showToast(t('noSelection')); return; }
 
     var src = getDay(current, true);
     var dst = getDay(to, true);
@@ -884,17 +1203,17 @@
         if (src.todos[i].id === id) { idx = i; break; }
       }
       if (idx < 0) return;
-      var t = src.todos[idx];
+      var td = src.todos[idx];
       src.todos.splice(idx, 1);
-      src.deferredLog.push({ kind: 'todo', text: t.text, to: to });
-      dst.todos.unshift({ id: uid(), text: t.text, done: false, deferredFrom: current });
+      src.deferredLog.push({ kind: 'todo', text: td.text, to: to });
+      dst.todos.unshift({ id: uid(), text: td.text, done: false, deferredFrom: current });
       moved++;
     });
 
     save();
     closeAllModals();
     renderAll();
-    showToast('已迁移 ' + moved + ' 项到 ' + fmtMD(to));
+    showToast(fill('toastMigrated', { n: moved, d: fmtMD(to) }));
   }
 
   /* =========================================================
@@ -953,7 +1272,7 @@
       store.template = null;
       save();
       updateTemplateUI();
-      showToast('已清空模板');
+      showToast(t('toastTemplateCleared'));
       return;
     }
 
@@ -974,6 +1293,9 @@
 
     var tfo = el.closest('[data-title-font]');
     if (tfo) { setTitleFont(tfo.getAttribute('data-title-font')); return; }
+
+    var langBtn = el.closest('[data-lang]');
+    if (langBtn) { setLang(langBtn.getAttribute('data-lang')); return; }
 
     var fo = el.closest('[data-font]');
     if (fo) { setFont(fo.dataset.font); return; }
@@ -1071,8 +1393,8 @@
       }
       return;
     }
-    var t = e.target;
-    var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    var target = e.target;
+    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
     if (!typing && (e.key === 'n' || e.key === 'N') && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       openQuick();
@@ -1095,7 +1417,7 @@
     calY = d.getFullYear();
     calM = d.getMonth();
     maybeAutoTemplate(current);
-    renderAll();
+    applyLanguage();
   }
 
   if (document.readyState === 'loading') {

@@ -8,7 +8,7 @@
 
 A day-per-page, notebook-style planner with five sections — **Time / Goals / Motivation / To-Do / Happiness** — plus a date archive and appearance settings. Everything stays on your own device.
 
-<p align="center"><img src="screenshots/core.png" alt="Desktop" width="560"></p>
+<p align="center"><img src="screenshots/en-main.png" alt="Desktop (English)" width="560"></p>
 
 **Contents**: [Quick start](#quick-start) · [Features](#features) · [Usage](#usage) · [Mobile layout](#mobile-layout) · [macOS desktop app](#macos-desktop-app) · [Project structure](#project-structure) · [Development & publishing](#development--publishing) · [Data & backup](#data--backup) · [Known limitations](#known-limitations) · [Roadmap](#roadmap)
 
@@ -64,6 +64,7 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 - **Quick capture** — press the `＋` button in the bottom-right corner or hit `N`, type one line, and send it to today's To-Do or Happiness.
 - **Daily template** — save a day as a template, then apply it to a blank day in one click. You can also enable "apply automatically when opening a blank day".
 - **Date archive** — days with entries have a dot in the left calendar; click one to go back to that day. A recent-days list sits below it.
+- **Language** — switch between Chinese and English in Settings; buttons, hints and dialogs follow.
 
 ### Appearance
 

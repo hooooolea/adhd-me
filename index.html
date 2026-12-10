@@ -4,37 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的本子 · 每日计划</title>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="app" id="app">
-  <button class="menu-btn" id="menu-btn" title="菜单" aria-label="打开侧边栏">☰</button>
+  <button class="menu-btn" id="menu-btn" data-i18n-title="menu" title="菜单" aria-label="打开侧边栏">☰</button>
 
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span>我的本子</span>
+      <span data-i18n="appName">我的本子</span>
     </div>
 
-    <button class="today-btn" id="btn-today">回到今天</button>
+    <button class="today-btn" id="btn-today" data-i18n="today">回到今天</button>
 
     <div class="cal">
       <div class="cal-head">
-        <button class="icon" id="cal-prev" title="上个月" aria-label="上个月">‹</button>
+        <button class="icon" id="cal-prev" data-i18n-title="prevMonth" title="上个月" aria-label="上个月">‹</button>
         <span id="cal-title"></span>
-        <button class="icon" id="cal-next" title="下个月" aria-label="下个月">›</button>
+        <button class="icon" id="cal-next" data-i18n-title="nextMonth" title="下个月" aria-label="下个月">›</button>
       </div>
-      <div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div class="cal-week" id="cal-week"></div>
       <div class="cal-grid" id="cal-grid"></div>
     </div>
 
     <div class="recent">
-      <div class="recent-title">日期存档</div>
+      <div class="recent-title" data-i18n="archive">日期存档</div>
       <ul id="recent-list"></ul>
     </div>
 
     <div class="sidebar-foot">
-      <button class="ghost-btn" id="btn-appearance" title="纸张与字体">⚙ 外观与设置</button>
+      <button class="ghost-btn" id="btn-appearance" data-i18n="appearance" data-i18n-title="appearanceTitle" title="纸张与字体">⚙ 外观与设置</button>
     </div>
   </aside>
 
@@ -50,8 +50,8 @@
             <span class="weekday" id="hdr-weekday"></span>
           </div>
           <div class="page-nav">
-            <button class="icon" id="day-prev" title="前一天" aria-label="前一天">‹</button>
-            <button class="icon" id="day-next" title="后一天" aria-label="后一天">›</button>
+            <button class="icon" id="day-prev" data-i18n-title="prevDay" title="前一天" aria-label="前一天">‹</button>
+            <button class="icon" id="day-next" data-i18n-title="nextDay" title="后一天" aria-label="后一天">›</button>
           </div>
         </header>
 
@@ -60,7 +60,7 @@
             <section class="sec sec-time" data-sec="time">
               <div class="sec-head">
                 <h3>Time</h3>
-                <button class="add" data-add="time" title="添加时间条目" aria-label="添加时间条目">＋</button>
+                <button class="add" data-add="time" data-i18n-title="addTime" title="添加时间条目" aria-label="添加时间条目">＋</button>
               </div>
               <div class="sec-body" id="body-time"></div>
             </section>
@@ -68,8 +68,8 @@
             <section class="sec sec-todo" data-sec="todo">
               <div class="sec-head">
                 <h3>To-Do</h3>
-                <button class="add" data-add="todo" title="添加待办" aria-label="添加待办">＋</button>
-                <button class="mini-text" data-migrate="todo" title="迁移未完成的待办">迁移</button>
+                <button class="add" data-add="todo" data-i18n-title="addTodo" title="添加待办" aria-label="添加待办">＋</button>
+                <button class="mini-text" data-migrate="todo" data-i18n="migrate" data-i18n-title="migrateTitle" title="迁移未完成的待办">迁移</button>
               </div>
               <div class="sec-body" id="body-todo"></div>
             </section>
@@ -79,7 +79,7 @@
             <section class="sec sec-goals" data-sec="goals">
               <div class="sec-head">
                 <h3>Goals</h3>
-                <button class="add" data-add="goal" title="添加目标" aria-label="添加目标">＋</button>
+                <button class="add" data-add="goal" data-i18n-title="addGoal" title="添加目标" aria-label="添加目标">＋</button>
               </div>
               <div class="sec-body" id="body-goals"></div>
             </section>
@@ -87,14 +87,14 @@
             <section class="sec sec-motivation" data-sec="motivation">
               <div class="sec-head"><h3>Motivation</h3></div>
               <div class="sec-body">
-                <textarea id="motivation" class="note" placeholder="今天为什么值得……"></textarea>
+                <textarea id="motivation" class="note" data-i18n-placeholder="phMotivation" placeholder="今天为什么值得……"></textarea>
               </div>
             </section>
 
             <section class="sec sec-happiness" data-sec="happiness">
               <div class="sec-head"><h3>Happiness</h3></div>
               <div class="sec-body">
-                <textarea id="happiness" class="note" placeholder="今天的小确幸……"></textarea>
+                <textarea id="happiness" class="note" data-i18n-placeholder="phHappiness" placeholder="今天的小确幸……"></textarea>
               </div>
             </section>
           </div>
@@ -103,9 +103,8 @@
     </div>
   </main>
 
-  <button class="quick-fab" id="quick-fab" title="快速记一笔（N）" aria-label="快速记一笔">＋</button>
+  <button class="quick-fab" id="quick-fab" data-i18n-title="quick" title="快速记一笔（N）" aria-label="快速记一笔">＋</button>
 </div>
-
 
 <!-- 添加条目 -->
 <div class="modal hidden" id="modal-add" role="dialog" aria-modal="true">
@@ -113,8 +112,8 @@
     <h3 id="add-title">添加</h3>
     <div class="modal-fields" id="add-fields"></div>
     <div class="modal-actions">
-      <button class="ghost-btn" data-close>取消</button>
-      <button class="primary-btn" id="add-ok">添加</button>
+      <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
+      <button class="primary-btn" id="add-ok" data-i18n="add">添加</button>
     </div>
   </div>
 </div>
@@ -122,13 +121,13 @@
 <!-- 单条迁移 -->
 <div class="modal hidden" id="modal-defer" role="dialog" aria-modal="true">
   <div class="modal-card">
-    <h3>迁移到哪一天？</h3>
+    <h3 data-i18n="deferTitle">迁移到哪一天？</h3>
     <div class="modal-fields">
-      <label class="field"><span>日期</span><input type="date" id="defer-date"></label>
+      <label class="field"><span data-i18n="date">日期</span><input type="date" id="defer-date"></label>
     </div>
     <div class="modal-actions">
-      <button class="ghost-btn" data-close>取消</button>
-      <button class="primary-btn" id="defer-ok">迁移</button>
+      <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
+      <button class="primary-btn" id="defer-ok" data-i18n="migrate">迁移</button>
     </div>
   </div>
 </div>
@@ -136,15 +135,15 @@
 <!-- 批量迁移 -->
 <div class="modal hidden" id="modal-migrate" role="dialog" aria-modal="true">
   <div class="modal-card">
-    <h3>迁移未完成的待办</h3>
+    <h3 data-i18n="migrateTitle">迁移未完成的待办</h3>
     <div class="modal-fields">
       <div class="migrate-list" id="migrate-list"></div>
-      <label class="field"><span>迁到</span><input type="date" id="migrate-date"></label>
+      <label class="field"><span data-i18n="migrateTo">迁到</span><input type="date" id="migrate-date"></label>
     </div>
     <div class="modal-actions">
-      <button class="ghost-btn" id="migrate-toggle">全选 / 全不选</button>
-      <button class="ghost-btn" data-close>取消</button>
-      <button class="primary-btn" id="migrate-ok">迁移</button>
+      <button class="ghost-btn" id="migrate-toggle" data-i18n="selectAll">全选 / 全不选</button>
+      <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
+      <button class="primary-btn" id="migrate-ok" data-i18n="migrate">迁移</button>
     </div>
   </div>
 </div>
@@ -152,14 +151,14 @@
 <!-- 快速记一笔 -->
 <div class="modal hidden" id="modal-quick" role="dialog" aria-modal="true">
   <div class="modal-card">
-    <h3>快速记一笔</h3>
+    <h3 data-i18n="quickTitle">快速记一笔</h3>
     <div class="modal-fields">
-      <input type="text" id="quick-text" placeholder="随手写一句……" autocomplete="off">
+      <input type="text" id="quick-text" data-i18n-placeholder="phQuick" placeholder="随手写一句……" autocomplete="off">
     </div>
     <div class="modal-actions">
-      <button class="ghost-btn" data-close>取消</button>
-      <button class="ghost-btn" id="quick-happiness">加到 Happiness</button>
-      <button class="primary-btn" id="quick-todo">加到 To-Do</button>
+      <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
+      <button class="ghost-btn" id="quick-happiness" data-i18n="addHappiness">加到 Happiness</button>
+      <button class="primary-btn" id="quick-todo" data-i18n="addTodoBtn">加到 To-Do</button>
     </div>
   </div>
 </div>
@@ -167,63 +166,68 @@
 <!-- 外观与设置 -->
 <div class="modal hidden" id="modal-settings" role="dialog" aria-modal="true">
   <div class="modal-card wide">
-    <h3>外观与设置</h3>
+    <h3 data-i18n="settingsTitle">外观与设置</h3>
 
     <div class="setting-block">
-      <div class="setting-label">纸张</div>
+      <div class="setting-label" data-i18n="language">语言</div>
+      <div class="font-options" id="lang-options"></div>
+    </div>
+
+    <div class="setting-block">
+      <div class="setting-label" data-i18n="paper">纸张</div>
       <div class="swatches" id="paper-swatches"></div>
     </div>
 
     <div class="setting-block">
-      <div class="setting-label">正文字体</div>
+      <div class="setting-label" data-i18n="bodyFont">正文字体</div>
       <div class="font-options" id="font-options"></div>
     </div>
 
     <div class="setting-block">
-      <div class="setting-label">标题字体</div>
+      <div class="setting-label" data-i18n="headingFont">标题字体</div>
       <div class="font-options" id="title-font-options"></div>
     </div>
 
     <div class="setting-block">
-      <label class="check-line"><input type="checkbox" id="opt-grain"><span>纸纹颗粒（代码生成，无图片）</span></label>
+      <label class="check-line"><input type="checkbox" id="opt-grain"><span data-i18n="grain">纸纹颗粒（代码生成，无图片）</span></label>
     </div>
 
     <div class="setting-block">
-      <div class="setting-label">纸纹图片叠加（可选）</div>
+      <div class="setting-label" data-i18n="texture">纸纹图片叠加（可选）</div>
       <div class="row">
         <input type="file" id="opt-texture" accept="image/*">
-        <button class="ghost-btn" id="opt-texture-clear">清除</button>
+        <button class="ghost-btn" id="opt-texture-clear" data-i18n="clear">清除</button>
       </div>
-      <p class="hint">默认的代码纸纹已经够用；想要真实扫描纸感时再上传一张无缝纹理。</p>
+      <p class="hint" data-i18n="textureHint">默认的代码纸纹已经够用；想要真实扫描纸感时再上传一张无缝纹理。</p>
     </div>
 
     <div class="setting-block">
-      <div class="setting-label">每日模板</div>
+      <div class="setting-label" data-i18n="dailyTemplate">每日模板</div>
       <p class="hint" id="tpl-summary">还没有模板</p>
       <div class="row wrap">
-        <button class="ghost-btn small" id="tpl-save">把今天存为模板</button>
-        <button class="ghost-btn small" id="tpl-apply">套用到今天</button>
-        <button class="ghost-btn small" id="tpl-clear">清空模板</button>
+        <button class="ghost-btn small" id="tpl-save" data-i18n="saveTemplate">把今天存为模板</button>
+        <button class="ghost-btn small" id="tpl-apply" data-i18n="applyTemplate">套用到今天</button>
+        <button class="ghost-btn small" id="tpl-clear" data-i18n="clearTemplate">清空模板</button>
       </div>
-      <label class="check-line" style="margin-top:10px"><input type="checkbox" id="tpl-auto"><span>打开空白的一天时自动套用</span></label>
+      <label class="check-line" style="margin-top:10px"><input type="checkbox" id="tpl-auto"><span data-i18n="autoTemplate">打开空白的一天时自动套用</span></label>
     </div>
 
     <div class="setting-block">
-      <div class="setting-label">数据备份</div>
+      <div class="setting-label" data-i18n="backup">数据备份</div>
       <div class="row wrap">
-        <button class="ghost-btn small" id="data-export">导出全部（.json）</button>
-        <button class="ghost-btn small" id="day-export">导出当天（.md）</button>
-        <label class="ghost-btn small file-btn">导入备份<input type="file" id="data-import" accept="application/json,.json"></label>
+        <button class="ghost-btn small" id="data-export" data-i18n="exportAll">导出全部（.json）</button>
+        <button class="ghost-btn small" id="day-export" data-i18n="exportDay">导出当天（.md）</button>
+        <label class="ghost-btn small file-btn"><span data-i18n="importBackup">导入备份</span><input type="file" id="data-import" accept="application/json,.json"></label>
       </div>
-      <p class="hint">数据只在本机；建议偶尔导出一次备份。</p>
+      <p class="hint" data-i18n="backupHint">数据只在本机；建议偶尔导出一次备份。</p>
     </div>
 
     <div class="modal-actions">
-      <button class="primary-btn" data-close>完成</button>
+      <button class="primary-btn" data-close data-i18n="finish">完成</button>
     </div>
   </div>
 </div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
