@@ -388,34 +388,52 @@ button { cursor: pointer; }
 
 .paper[data-font="hand"] {
   font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "FZKai-Z03S", "AR PL UKai CN", cursive;
+  --paper-font: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "FZKai-Z03S", "AR PL UKai CN", cursive;
 }
 .paper[data-font="sans"] {
   font-family: var(--sans);
+  --paper-font: var(--sans);
 }
 .paper[data-font="serif"] {
   font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Source Han Serif SC", serif;
+  --paper-font: "Songti SC", "STSong", "SimSun", "Noto Serif SC", "Source Han Serif SC", serif;
 }
 .paper[data-font="mono"] {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --paper-font: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 }
 .paper[data-font="round"] {
   font-family: "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --paper-font: "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 .paper[data-font="xingkai"] {
   font-family: "Xingkai SC", "STXingkai", "Kaiti SC", cursive;
+  --paper-font: "Xingkai SC", "STXingkai", "Kaiti SC", cursive;
 }
 .paper[data-font="hannotate"] {
   font-family: "Hannotate SC", "STHannotate", "Hannotate TC", cursive;
+  --paper-font: "Hannotate SC", "STHannotate", "Hannotate TC", cursive;
 }
 .paper[data-font="hanzipen"] {
   font-family: "HanziPen SC", "STHanziPen", "HanziPen TC", cursive;
+  --paper-font: "HanziPen SC", "STHanziPen", "HanziPen TC", cursive;
 }
 .paper[data-font="baoli"] {
   font-family: "Baoli SC", "STBaoli", "Kaiti SC", serif;
+  --paper-font: "Baoli SC", "STBaoli", "Kaiti SC", serif;
 }
 .paper[data-font="weibei"] {
   font-family: "Weibei SC", "STWeibei", "Kaiti SC", serif;
+  --paper-font: "Weibei SC", "STWeibei", "Kaiti SC", serif;
+}
+
+
+/* 表单控件显式使用当前正文字体，避免 Safari/WKWebView 表单字体不继承 */
+.paper input,
+.paper textarea,
+.paper select {
+  font-family: var(--paper-font, var(--sans));
 }
 
 /* 标题单独用艺术字体 */
