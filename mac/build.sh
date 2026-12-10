@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 打包 macOS 菜单栏版「我的本子」
+# 打包 macOS 桌面版「我的本子」
 # 用法：bash mac/build.sh
 
 set -euo pipefail
@@ -15,8 +15,12 @@ mkdir -p "$MODULE_CACHE"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/site"
 
+cp "$HERE/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+
 # 把网页一起打进 App，避免 macOS 隐私权限挡住读取桌面文件
-cp "$ROOT/index.html" "$ROOT/styles.css" "$ROOT/app.js" "$APP/Contents/Resources/site/"
+cp "$ROOT/index.html" "$ROOT/styles.css" "$ROOT/app.js" \
+   "$ROOT/favicon-32.png" "$ROOT/apple-touch-icon.png" \
+   "$APP/Contents/Resources/site/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -30,6 +34,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleExecutable</key><string>MenuBarPlanner</string>
   <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppTransportSecurity</key>
