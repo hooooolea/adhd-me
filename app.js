@@ -30,9 +30,10 @@
       prevDay: '前一天',
       nextDay: '后一天',
       archive: '日期存档',
-      appearance: '⚙ 外观与设置',
+      appearance: '⚙ 设置',
       appearanceTitle: '纸张与字体',
       switchLang: '切换语言',
+      collapseTab: '收起为侧边标签',
       helpTitle: '使用帮助',
       help1: '按 N 或点右下角 ＋ 快速记一笔；Esc 关闭弹层。',
       help2: '条目右侧 → 单独迁移；To-Do 标题右侧「迁移」批量迁移未完成的事。',
@@ -174,9 +175,10 @@
       prevDay: 'Previous day',
       nextDay: 'Next day',
       archive: 'Date archive',
-      appearance: '⚙ Appearance & settings',
+      appearance: '⚙ Settings',
       appearanceTitle: 'Paper & fonts',
       switchLang: 'Switch language',
+      collapseTab: 'Collapse to side tab',
       helpTitle: 'Help',
       help1: 'Press N or tap ＋ to capture something; Esc closes dialogs.',
       help2: 'Tap → on an item to move it; the Migrate button in To-Do moves several at once.',
@@ -1487,6 +1489,8 @@
     if (el.closest('#cal-next')) { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); return; }
     if (el.closest('#day-prev')) { selectDate(addDays(current, -1)); return; }
     if (el.closest('#day-next')) { selectDate(addDays(current, 1)); return; }
+    if (el.closest('#btn-tab')) { postShell('collapse'); return; }
+    if (el.closest('#side-tab')) { postShell('expand'); return; }
     if (el.closest('#btn-help')) { openModal('modal-help'); return; }
     if (el.closest('#btn-lang')) { setLang(L() === 'en' ? 'zh' : 'en'); return; }
     if (el.closest('#btn-appearance')) { openSettings(); return; }
@@ -1653,6 +1657,11 @@
   }, true);
 
   document.addEventListener('keydown', function (e) {
+    if (document.body.classList.contains('tab') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      postShell('expand');
+      return;
+    }
     if (e.key === 'Escape') {
       if (document.querySelector('.modal:not(.hidden)')) {
         closeAllModals();
@@ -1687,6 +1696,12 @@
     var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (!secure) return;
     navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
+  function postShell(msg) {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shell) {
+      window.webkit.messageHandlers.shell.postMessage(msg);
+    }
   }
 
   function playSplash() {
@@ -1724,6 +1739,9 @@
 
   function init() {
     load();
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shell) {
+      document.body.classList.add('in-shell');
+    }
     var d = parse(current);
     calY = d.getFullYear();
     calM = d.getMonth();

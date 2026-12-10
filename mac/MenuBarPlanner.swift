@@ -146,6 +146,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private var port: UInt16 = 0
     private var miniMode = false
     private var normalFrame: NSRect?
+    private var expandFrame: NSRect?
+    private var tabMode = false
+    private var tabPinned = UserDefaults.standard.object(forKey: "AdhdMeTabPinned") as? Bool ?? true
+    private var pinItem: NSMenuItem?
     private let frameKey = "AdhdMeMainWindowFrameV2"
     private let zh = (Locale.preferredLanguages.first ?? "en").hasPrefix("zh")
 
@@ -218,6 +222,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         mini.keyEquivalentModifierMask = [.command, .shift]
         mini.target = self
         appMenu.addItem(mini)
+
+        let tabItem = NSMenuItem(title: zh ? "侧边标签" : "Side tab", action: #selector(toggleTab), keyEquivalent: "l")
+        tabItem.keyEquivalentModifierMask = [.command, .shift]
+        tabItem.target = self
+        appMenu.addItem(tabItem)
+
+        let pin = NSMenuItem(title: zh ? "固定侧边标签在最上方" : "Keep side tab on top", action: #selector(togglePin), keyEquivalent: "p")
+        pin.keyEquivalentModifierMask = [.command, .shift]
+        pin.state = tabPinned ? .on : .off
+        pin.target = self
+        pinItem = pin
+        appMenu.addItem(pin)
+
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
@@ -302,7 +319,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func windowDidResize(_ notification: Notification) { saveFrameIfNeeded() }
 
     private func saveFrameIfNeeded() {
-        guard !miniMode, let window else { return }
+        guard !miniMode, !tabMode, let window else { return }
         UserDefaults.standard.set(NSStringFromRect(window.frame), forKey: frameKey)
     }
 
@@ -322,6 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     @objc private func toggleMini() {
+        if tabMode { expandFromTab(); return }
         guard let window else { return }
         miniMode.toggle()
 
@@ -345,6 +363,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         }
 
         webView?.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))")
+    }
+
+    @objc private func toggleTab() {
+        if tabMode { expandFromTab() } else { collapseToTab() }
+    }
+
+    @objc private func togglePin() {
+        tabPinned.toggle()
+        UserDefaults.standard.set(tabPinned, forKey: "AdhdMeTabPinned")
+        pinItem?.state = tabPinned ? .on : .off
+        if tabMode { window?.level = tabPinned ? .floating : .normal }
+    }
+
+    private func collapseToTab() {
+        guard !tabMode, let window, let web = webView else { return }
+        if miniMode {
+            miniMode = false
+            if let f = normalFrame { window.setFrame(f, display: false) }
+            normalFrame = nil
+            window.level = .normal
+        }
+        expandFrame = window.frame
+        tabMode = true
+        window.styleMask = [.borderless]
+        window.level = tabPinned ? .floating : .normal
+        window.isMovableByWindowBackground = true
+        let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let w: CGFloat = 56
+        let h: CGFloat = 210
+        let frame = NSRect(x: vf.minX, y: vf.midY - h / 2, width: w, height: h)
+        window.setFrame(frame, display: true, animate: true)
+        window.orderFrontRegardless()
+        web.evaluateJavaScript("document.body.classList.add('tab')")
+        shellLog("collapse to side tab")
+    }
+
+    private func expandFromTab() {
+        guard tabMode, let window, let web = webView else { return }
+        tabMode = false
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.title = "adhd-me"
+        window.level = .normal
+        window.isMovableByWindowBackground = false
+        if let f = expandFrame {
+            window.setFrame(f, display: true, animate: true)
+        } else {
+            window.center()
+        }
+        expandFrame = nil
+        window.makeKeyAndOrderFront(nil)
+        web.evaluateJavaScript("document.body.classList.remove('tab')")
+        shellLog("expand from side tab")
     }
 
     // MARK: 本地服务
@@ -383,8 +453,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.name == "shell" {
-            if let body = message.body as? String, body == "mini" {
-                toggleMini()
+            if let body = message.body as? String {
+                if body == "mini" { toggleMini() }
+                else if body == "collapse" { collapseToTab() }
+                else if body == "expand" { expandFromTab() }
             }
         }
     }

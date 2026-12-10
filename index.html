@@ -12,11 +12,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css?v=1">
-<link rel="stylesheet" href="styles.css?v=31">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-word" aria-label="adhd-me"><span>a</span><span>d</span><span>h</span><span>d</span><span>-</span><span>m</span><span>e</span></div>
+</div>
+
+<div class="side-tab" id="side-tab" role="button" tabindex="0" aria-label="adhd-me">
+  <span class="tab-dot"></span>
+  <span class="tab-word">adhd-me</span>
 </div>
 
 <div class="app" id="app">
@@ -45,6 +50,7 @@
     </div>
 
     <div class="sidebar-foot">
+      <button class="ghost-btn" id="btn-tab" data-i18n-title="collapseTab" title="收起为侧边标签">◀</button>
       <button class="ghost-btn" id="btn-help" data-i18n-title="helpTitle" title="帮助">?</button>
       <button class="ghost-btn" id="btn-lang" data-i18n-title="switchLang" title="切换语言">EN</button>
       <button class="ghost-btn" id="btn-appearance" data-i18n="appearance" data-i18n-title="appearanceTitle" title="纸张与字体">⚙ 外观与设置</button>
@@ -268,6 +274,6 @@
   </div>
 </div>
 
-<script src="app.js?v=31"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

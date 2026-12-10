@@ -239,7 +239,7 @@ button { cursor: pointer; }
 .ri-wd { font-size: 11.5px; color: var(--ink-faint); }
 
 .sidebar-foot { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; }
-.sidebar-foot .ghost-btn { flex: 1; }
+.sidebar-foot .ghost-btn { flex: 1; padding: 6px; font-size: 12px; }
 #btn-help { flex: 0 0 40px; }
 .help-list p { margin: 6px 0; font-size: 13px; line-height: 1.7; color: var(--ink-soft); }
 
@@ -273,6 +273,46 @@ button { cursor: pointer; }
 .search input:focus { border-color: var(--line-strong); background: #fff; }
 .search-hit { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ri-snippet { font-size: 11.5px; color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+
+/* 侧边小标签模式 */
+.side-tab {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--sidebar-bg);
+  cursor: pointer;
+  user-select: none;
+}
+body.tab .side-tab { display: flex; }
+body.tab .sidebar,
+body.tab .stage,
+body.tab .quick-fab,
+body.tab .menu-btn,
+body.tab .splash { display: none !important; }
+.tab-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(200, 80, 63, 0.14);
+}
+.tab-word {
+  writing-mode: vertical-rl;
+  font-family: "Brush Script MT", "Snell Roundhand", "MaShanZheng", cursive;
+  font-size: 22px;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+#btn-tab { display: none; flex: 0 0 36px; }
+#btn-help { flex: 0 0 36px; }
+#btn-lang { flex: 0 0 44px; }
+body.in-shell #btn-tab { display: inline-flex; }
 
 /* ---------------- 主舞台 ---------------- */
 
