@@ -32,7 +32,17 @@
       archive: '日期存档',
       appearance: '⚙ 外观与设置',
       appearanceTitle: '纸张与字体',
+      switchLang: '切换语言',
+      helpTitle: '使用帮助',
+      help1: '按 N 或点右下角 ＋ 快速记一笔；Esc 关闭弹层。',
+      help2: '条目右侧 → 单独迁移；To-Do 标题右侧「迁移」批量迁移未完成的事。',
+      help3: '设置里：正文字体控制输入框，标题字体只控制分区标题。',
+      help4: '数据只在本机；建议偶尔在设置里导出 .json 备份。',
+      help5: '侧栏底部或设置里可以切换 中文 / English。',
       noArchive: '还没有存档',
+      searchPlaceholder: '搜索记录…',
+      searchEmpty: '没有找到',
+      searchLabel: '搜索记录',
       addTime: '添加时间条目',
       addTodo: '添加待办',
       addGoal: '添加目标',
@@ -77,10 +87,19 @@
       applyTemplate: '套用到今天',
       clearTemplate: '清空模板',
       autoTemplate: '打开空白的一天时自动套用',
+      recurringTitle: '每日固定待办',
+      recurringHint: '每行一条；只加到今天和以后的日子。',
+      recurringPlaceholder: '每行一条，每天自动加到 To-Do',
+      tplNamePlaceholder: '模板名称（可选）',
+      defaultTemplate: '默认模板',
       backup: '数据备份',
       exportAll: '导出全部（.json）',
       exportDay: '导出当天（.md）',
+      printPdf: '打印 / 保存为 PDF',
       importBackup: '导入备份',
+      mergeImport: '合并导入',
+      importMerged: '已合并 {n} 天',
+      backupReminder: '记录有一阵没备份了，设置里可以导出 .json。',
       backupHint: '数据只在本机；建议偶尔导出一次备份。',
       finish: '完成',
       paperGrid: '方格',
@@ -128,6 +147,9 @@
       alertInvalidBackup: '不是有效的备份文件',
       confirmImport: '导入会覆盖当前所有记录和设置，确定吗？',
       confirmDelete: '删除这一条？',
+      toastDeleted: '已删除',
+      undo: '撤销',
+      undoDone: '已撤销',
       noUnfinished: '今天没有未完成的待办',
       noSelection: '没有选中要迁移的待办',
       alertSameDay: '迁到同一天没有意义，选一个别的日期吧。',
@@ -154,7 +176,17 @@
       archive: 'Date archive',
       appearance: '⚙ Appearance & settings',
       appearanceTitle: 'Paper & fonts',
+      switchLang: 'Switch language',
+      helpTitle: 'Help',
+      help1: 'Press N or tap ＋ to capture something; Esc closes dialogs.',
+      help2: 'Tap → on an item to move it; the Migrate button in To-Do moves several at once.',
+      help3: 'In Settings, Body font styles the inputs; Heading font only styles section titles.',
+      help4: 'Everything stays on this device — export a .json backup now and then.',
+      help5: 'Switch Chinese / English in Settings or from the sidebar footer.',
       noArchive: 'No saved days yet',
+      searchPlaceholder: 'Search entries…',
+      searchEmpty: 'No matches',
+      searchLabel: 'Search entries',
       addTime: 'Add time entry',
       addTodo: 'Add to-do',
       addGoal: 'Add goal',
@@ -199,10 +231,19 @@
       applyTemplate: 'Apply to today',
       clearTemplate: 'Clear template',
       autoTemplate: 'Apply automatically on a blank day',
+      recurringTitle: 'Recurring to-dos',
+      recurringHint: 'One per line; added to today and future days.',
+      recurringPlaceholder: 'One per line, added to To-Do every day',
+      tplNamePlaceholder: 'Template name (optional)',
+      defaultTemplate: 'Default',
       backup: 'Data backup',
       exportAll: 'Export all (.json)',
       exportDay: 'Export this day (.md)',
+      printPdf: 'Print / Save as PDF',
       importBackup: 'Import backup',
+      mergeImport: 'Merge import',
+      importMerged: 'Merged {n} days',
+      backupReminder: 'It has been a while — export a .json backup in Settings.',
       backupHint: 'Local only; export a backup occasionally.',
       finish: 'Done',
       paperGrid: 'Grid',
@@ -250,6 +291,9 @@
       alertInvalidBackup: 'Not a valid backup file',
       confirmImport: 'Importing will overwrite all current data. Continue?',
       confirmDelete: 'Delete this item?',
+      toastDeleted: 'Deleted',
+      undo: 'Undo',
+      undoDone: 'Undone',
       noUnfinished: 'No unfinished to-dos today',
       noSelection: 'No to-dos selected',
       alertSameDay: 'Pick a different day.',
@@ -274,16 +318,18 @@
     titleFont: '',
     grain: true,
     autoTemplate: false,
+    recurringTodos: '',
     texture: ''
   };
 
-  var store = { days: {}, settings: Object.assign({}, DEFAULT_SETTINGS), template: null };
+  var store = { days: {}, settings: Object.assign({}, DEFAULT_SETTINGS), template: null, templates: [], activeTemplateId: null };
   var current = todayStr();
   var calY, calM;
   var addKind = null;
   var pendingDefer = null;
   var saveTimer = null;
   var quotaWarned = false;
+  var lastUndo = null;
 
   /* =========================================================
      日期工具
@@ -374,6 +420,8 @@
       store.days = obj.days || {};
       store.settings = Object.assign({}, DEFAULT_SETTINGS, obj.settings || {});
       store.template = obj.template || null;
+      store.templates = obj.templates || (obj.template ? [{ id: 'legacy', name: '默认', day: obj.template }] : []);
+      store.activeTemplateId = obj.activeTemplateId || (store.templates[0] ? store.templates[0].id : null);
     } catch (e) {
       console.warn('读取本地数据失败', e);
     }
@@ -525,7 +573,10 @@
     }
   }
 
+  var searchQuery = '';
+
   function renderRecent() {
+    if (searchQuery) { renderSearch(); return; }
     var dates = Object.keys(store.days)
       .filter(function (ds) { return hasContent(store.days[ds]); })
       .sort(function (a, b) { return a < b ? 1 : -1; })
@@ -540,6 +591,39 @@
       return '<li' + sel + '><button class="recent-item" data-date="' + ds + '">' +
         '<span class="ri-date">' + fmtMD(ds) + '</span>' +
         '<span class="ri-wd">' + weekdayOf(ds) + '</span>' +
+        '</button></li>';
+    }).join('');
+  }
+
+  function renderSearch() {
+    var q = searchQuery.toLowerCase();
+    var hits = [];
+    Object.keys(store.days).forEach(function (ds) {
+      var d = store.days[ds];
+      if (!d) return;
+      var parts = [ds];
+      (d.time || []).forEach(function (it) { parts.push(it.start, it.title, it.periods); });
+      (d.goals || []).forEach(function (g) { parts.push(g.name); });
+      (d.todos || []).forEach(function (td) { parts.push(td.text); });
+      parts.push(d.motivation, d.happiness);
+      var hay = parts.join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) return;
+      var snippet = '';
+      for (var i = 0; i < parts.length; i++) {
+        if (String(parts[i] || '').toLowerCase().indexOf(q) >= 0) { snippet = String(parts[i]); break; }
+      }
+      if (snippet.length > 46) snippet = snippet.slice(0, 46) + '…';
+      hits.push({ date: ds, snippet: snippet });
+    });
+    hits.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    if (!hits.length) {
+      recentList.innerHTML = '<li class="empty">' + esc(t('searchEmpty')) + '</li>';
+      return;
+    }
+    recentList.innerHTML = hits.slice(0, 30).map(function (h) {
+      return '<li><button class="recent-item search-hit" data-date="' + h.date + '">' +
+        '<span class="ri-date">' + fmtMD(h.date) + '</span>' +
+        '<span class="ri-snippet">' + esc(h.snippet) + '</span>' +
         '</button></li>';
     }).join('');
   }
@@ -696,6 +780,9 @@
       }).join('');
     }
 
+    var rec = $('recurring-todos');
+    if (rec) rec.value = store.settings.recurringTodos || '';
+    renderTemplatesUI();
     updateTemplateUI();
   }
 
@@ -751,6 +838,8 @@
       el.setAttribute('aria-label', v);
     });
 
+    var langBtn = $('btn-lang');
+    if (langBtn) langBtn.textContent = L() === 'en' ? '中' : 'EN';
     renderCalWeek();
     renderAll();
   }
@@ -783,9 +872,13 @@
       exportedAt: new Date().toISOString(),
       days: store.days,
       settings: store.settings,
-      template: store.template
+      template: store.template,
+      templates: store.templates,
+      activeTemplateId: store.activeTemplateId
     };
     if (download('adhd-me-backup-' + todayStr() + '.json', JSON.stringify(payload, null, 2), 'application/json')) {
+      store.lastExport = todayStr();
+      save();
       showToast(t('toastBackup'));
     }
   }
@@ -826,6 +919,8 @@
 
   function exportDay() {
     if (download(current + '.md', dayToMarkdown(current), 'text/markdown;charset=utf-8')) {
+      store.lastExport = todayStr();
+      save();
       showToast(t('toastDay'));
     }
   }
@@ -847,10 +942,54 @@
         store.days = obj.days || {};
         store.settings = Object.assign({}, DEFAULT_SETTINGS, obj.settings || {});
         store.template = obj.template || null;
+      store.templates = obj.templates || (obj.template ? [{ id: 'legacy', name: '默认', day: obj.template }] : []);
+      store.activeTemplateId = obj.activeTemplateId || (store.templates[0] ? store.templates[0].id : null);
         if (!save()) return;
         applyLanguage();
         openSettings();
         showToast(t('toastImport'));
+      } catch (e) {
+        alert(t('importFail') + (e && e.message ? e.message : e));
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function mergeBackup(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(String(reader.result));
+        if (!obj || !obj.days || typeof obj.days !== 'object') throw new Error(t('alertInvalidBackup'));
+        var count = 0;
+        Object.keys(obj.days).forEach(function (ds) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+          var inc = obj.days[ds];
+          if (!inc || typeof inc !== 'object' || Array.isArray(inc)) return;
+          var cur = getDay(ds, true);
+          ['time', 'goals', 'todos', 'deferredLog'].forEach(function (k) {
+            (inc[k] || []).forEach(function (item) {
+              var dup = cur[k].some(function (x) {
+                return (x.id && item.id && x.id === item.id) ||
+                  (x.text && item.text && x.text === item.text) ||
+                  (x.title && item.title && x.title === item.title && x.start === item.start) ||
+                  (x.name && item.name && x.name === item.name);
+              });
+              if (!dup) cur[k].push(item);
+            });
+          });
+          if (inc.motivation && inc.motivation !== cur.motivation) {
+            cur.motivation = cur.motivation ? cur.motivation + '\n' + inc.motivation : inc.motivation;
+          }
+          if (inc.happiness && inc.happiness !== cur.happiness) {
+            cur.happiness = cur.happiness ? cur.happiness + '\n' + inc.happiness : inc.happiness;
+          }
+          count++;
+        });
+        save();
+        applyLanguage();
+        openSettings();
+        showToast(fill('importMerged', { n: count }));
       } catch (e) {
         alert(t('importFail') + (e && e.message ? e.message : e));
       }
@@ -884,16 +1023,41 @@
   }
 
   var toastEl = null;
-  function showToast(msg) {
+  function showToast(msg, actionLabel, actionFn) {
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.className = 'toast';
+      toastEl.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastEl);
     }
-    toastEl.textContent = msg;
+    toastEl.textContent = '';
+    var span = document.createElement('span');
+    span.textContent = msg;
+    toastEl.appendChild(span);
+    if (actionLabel && actionFn) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-action';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', function () {
+        clearTimeout(showToast._t);
+        toastEl.classList.remove('show');
+        actionFn();
+      });
+      toastEl.appendChild(btn);
+    }
     toastEl.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
+    showToast._t = setTimeout(function () { toastEl.classList.remove('show'); }, actionLabel ? 6000 : 1900);
+  }
+
+  function undoDelete() {
+    if (!lastUndo) return;
+    store.days[lastUndo.date] = lastUndo.day;
+    lastUndo = null;
+    save();
+    renderAll();
+    showToast(t('undoDone'));
   }
 
   /* =========================================================
@@ -910,6 +1074,31 @@
     });
   }
 
+  function applyRecurring(dateStr) {
+    if (dateStr < todayStr()) return;
+    var lines = String(store.settings.recurringTodos || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!lines.length) return;
+    var day = getDay(dateStr, true);
+    lines.forEach(function (text) {
+      if (!day.todos.some(function (td) { return td.text === text; })) {
+        day.todos.push({ id: uid(), text: text, done: false });
+      }
+    });
+  }
+
+  function renderTemplatesUI() {
+    var sel = $('tpl-select');
+    if (!sel) return;
+    var list = store.templates || [];
+    if (!list.length) {
+      sel.innerHTML = '<option value="">' + esc(t('noTemplate')) + '</option>';
+      return;
+    }
+    sel.innerHTML = list.map(function (tp) {
+      return '<option value="' + tp.id + '"' + (tp.id === store.activeTemplateId ? ' selected' : '') + '>' + esc(tp.name) + '</option>';
+    }).join('');
+  }
+
   function updateTemplateUI() {
     var el = $('tpl-summary');
     if (el) el.textContent = templateSummary();
@@ -920,22 +1109,27 @@
   }
 
   function saveTemplateFromToday() {
-    var d = getDay(current, false);
-    if (!d || !hasContent(d)) {
+    var day = viewDay();
+    if (!hasContent(day)) {
       alert(t('alertNoContent'));
       return;
     }
-    store.template = {
-      goals: (d.goals || []).map(function (g) {
-        return { name: g.name, kind: g.kind, target: g.kind === 'count' ? g.target : undefined };
-      }),
-      todos: (d.todos || []).map(function (t) { return { text: t.text }; }),
-      time: (d.time || []).map(function (t) {
-        return { start: t.start, title: t.title, periods: t.periods };
-      })
-    };
+    var name = (val('tpl-name') || '').trim() || t('defaultTemplate');
+    var snap = JSON.parse(JSON.stringify(day));
+    var list = store.templates || (store.templates = []);
+    var found = list.filter(function (tp) { return tp.name === name; })[0];
+    if (found) {
+      found.day = snap;
+      store.activeTemplateId = found.id;
+    } else {
+      var id = uid();
+      list.push({ id: id, name: name, day: snap });
+      store.activeTemplateId = id;
+    }
+    store.template = snap;
     save();
     updateTemplateUI();
+    renderTemplatesUI();
     showToast(t('toastTemplateSaved'));
   }
 
@@ -995,7 +1189,13 @@
      弹层
      ========================================================= */
 
-  function openModal(id) { $(id).classList.remove('hidden'); }
+  function openModal(id) {
+    var m = $(id);
+    if (!m) return;
+    m.classList.remove('hidden');
+    var f = m.querySelector('input, select, textarea, button');
+    if (f) setTimeout(function () { f.focus(); }, 30);
+  }
   function closeAllModals() {
     document.querySelectorAll('.modal').forEach(function (m) { m.classList.add('hidden'); });
   }
@@ -1090,11 +1290,13 @@
 
     if (act === 'del') {
       if (!confirm(t('confirmDelete'))) return;
+      lastUndo = { date: current, day: JSON.parse(JSON.stringify(day)) };
       day.time = day.time.filter(function (x) { return x.id !== id; });
       day.goals = day.goals.filter(function (x) { return x.id !== id; });
       day.todos = day.todos.filter(function (x) { return x.id !== id; });
       save();
       renderAll();
+      showToast(t('toastDeleted'), t('undo'), undoDelete);
       return;
     }
 
@@ -1247,12 +1449,16 @@
      ========================================================= */
 
   function selectDate(ds) {
+    searchQuery = '';
+    var si = document.getElementById('search-input');
+    if (si) si.value = '';
     current = ds;
     var d = parse(ds);
     calY = d.getFullYear();
     calM = d.getMonth();
     sidebar.classList.remove('open');
     maybeAutoTemplate(current);
+    applyRecurring(current);
     renderAll();
   }
 
@@ -1281,6 +1487,8 @@
     if (el.closest('#cal-next')) { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); return; }
     if (el.closest('#day-prev')) { selectDate(addDays(current, -1)); return; }
     if (el.closest('#day-next')) { selectDate(addDays(current, 1)); return; }
+    if (el.closest('#btn-help')) { openModal('modal-help'); return; }
+    if (el.closest('#btn-lang')) { setLang(L() === 'en' ? 'zh' : 'en'); return; }
     if (el.closest('#btn-appearance')) { openSettings(); return; }
     if (el.closest('#menu-btn')) { sidebar.classList.toggle('open'); return; }
 
@@ -1295,13 +1503,17 @@
     if (el.closest('#tpl-save')) { saveTemplateFromToday(); return; }
     if (el.closest('#tpl-apply')) { applyTemplateTo(current); return; }
     if (el.closest('#tpl-clear')) {
-      store.template = null;
+      store.templates = (store.templates || []).filter(function (tp) { return tp.id !== store.activeTemplateId; });
+      store.activeTemplateId = store.templates[0] ? store.templates[0].id : null;
+      store.template = store.templates[0] ? store.templates[0].day : null;
       save();
       updateTemplateUI();
+      renderTemplatesUI();
       showToast(t('toastTemplateCleared'));
       return;
     }
 
+    if (el.closest('#btn-print')) { window.print(); return; }
     if (el.closest('#data-export')) { exportAll(); return; }
     if (el.closest('#day-export')) { exportDay(); return; }
 
@@ -1330,6 +1542,12 @@
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (!(el instanceof Element)) return;
+
+    if (el.id === 'search-input') {
+      searchQuery = el.value.trim();
+      renderRecent();
+      return;
+    }
 
     if (el.id === 'motivation') {
       getDay(current, true).motivation = el.value;
@@ -1364,6 +1582,23 @@
     var el = e.target;
     if (!(el instanceof Element)) return;
 
+    if (el.id === 'tpl-select') {
+      var picked = (store.templates || []).filter(function (tp) { return tp.id === el.value; })[0];
+      store.activeTemplateId = picked ? picked.id : null;
+      store.template = picked ? picked.day : null;
+      save();
+      updateTemplateUI();
+      return;
+    }
+
+    if (el.id === 'recurring-todos') {
+      store.settings.recurringTodos = el.value;
+      saveSoon();
+      applyRecurring(current);
+      renderAll();
+      return;
+    }
+
     if (el.id === 'tpl-auto') {
       store.settings.autoTemplate = el.checked;
       save();
@@ -1373,6 +1608,13 @@
     if (el.id === 'data-import') {
       var f = el.files && el.files[0];
       if (f) importBackup(f);
+      el.value = '';
+      return;
+    }
+
+    if (el.id === 'data-merge-import') {
+      var mf = el.files && el.files[0];
+      if (mf) mergeBackup(mf);
       el.value = '';
       return;
     }
@@ -1466,15 +1708,31 @@
     }, 1900);
   }
 
+  function maybeRemindBackup() {
+    var hasAny = Object.keys(store.days).some(function (ds) { return hasContent(store.days[ds]); });
+    if (!hasAny) return;
+    if (store.lastExport) {
+      var diff = (parse(todayStr()) - parse(store.lastExport)) / 86400000;
+      if (diff < 30) return;
+    }
+    try {
+      if (sessionStorage.getItem('adhdme.backupRemind') === '1') return;
+      sessionStorage.setItem('adhdme.backupRemind', '1');
+    } catch (e) {}
+    setTimeout(function () { showToast(t('backupReminder')); }, 2600);
+  }
+
   function init() {
     load();
     var d = parse(current);
     calY = d.getFullYear();
     calM = d.getMonth();
     maybeAutoTemplate(current);
+    applyRecurring(current);
     applyLanguage();
     playSplash();
     registerSW();
+    maybeRemindBackup();
   }
 
   if (document.readyState === 'loading') {

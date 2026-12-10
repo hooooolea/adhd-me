@@ -149,5 +149,53 @@ click($('#modal-settings [data-lang="zh"]'));
 ok($('#btn-today').textContent === '回到今天', '切回中文');
 ok(window.document.title === 'adhd-me · 每日计划', '标题切回中文');
 
+
+console.log('13. 搜索');
+window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+const si = $('#search-input');
+si.value = 'Web';
+si.dispatchEvent(new window.Event('input', { bubbles: true }));
+ok($$('#recent-list .search-hit').length >= 1, '搜索到结果');
+ok($('#recent-list').textContent.includes('Web'), '结果含关键词');
+si.value = '';
+si.dispatchEvent(new window.Event('input', { bubbles: true }));
+
+console.log('14. 帮助');
+click($('#btn-help'));
+ok(!$('#modal-help').classList.contains('hidden'), '打开帮助');
+click($('#modal-help [data-close]'));
+
+console.log('15. 模板与每日固定');
+click($('#btn-appearance'));
+$('#tpl-name').value = '模板A';
+click($('#tpl-save'));
+ok($('#tpl-select').textContent.includes('模板A'), '模板A已保存');
+$('#tpl-name').value = '模板B';
+click($('#tpl-save'));
+ok($('#tpl-select').textContent.includes('模板B'), '模板B已保存');
+$('#recurring-todos').value = '拉伸';
+$('#recurring-todos').dispatchEvent(new window.Event('change', { bubbles: true }));
+click($('#modal-settings [data-close]'));
+click($('#day-next'));
+ok($$('#body-todo input.td-text').some(function (i) { return i.value === '拉伸'; }), '每日固定待办已加入');
+
+console.log('16. 撤销删除');
+window.confirm = function () { return true; };
+const delBtn = $('#body-todo .todo-item .del');
+if (delBtn) {
+  const before = $$('#body-todo input.td-text').length;
+  click(delBtn);
+  ok($$('#body-todo input.td-text').length < before, '删除生效');
+  const undo = $('.toast-action');
+  if (undo) {
+    click(undo);
+    ok($$('#body-todo input.td-text').some(function (i) { return i.value === '拉伸'; }), '撤销恢复');
+  } else {
+    ok(false, '撤销按钮不存在');
+  }
+} else {
+  ok(false, '找不到待办');
+}
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败');
 process.exit(fail ? 1 : 0);

@@ -137,7 +137,7 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 │   ├── MenuBarPlanner.swift # desktop shell (Swift + WKWebView)
 │   ├── AppIcon.icns         # app icon
 │   └── build.sh             # packaging script
-├── tests/run.js            # 41 UI tests (jsdom)
+├── tests/run.js            # 49 UI tests (jsdom)
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
 ├── screenshots/            # README images
@@ -203,4 +203,4 @@ Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are re
 
 ## Notes
 
-A personal project, not released under an open-source license. Feel free to fork it for your own use.
+A personal project, released under the MIT license. Feel free to fork it for your own use.

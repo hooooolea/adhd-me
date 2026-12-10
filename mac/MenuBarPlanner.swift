@@ -8,6 +8,7 @@
 import Cocoa
 import WebKit
 import Network
+import UniformTypeIdentifiers
 
 func shellLog(_ message: String) {
     let line = "[" + ISO8601DateFormatter().string(from: Date()) + "] " + message + "\n"
@@ -208,6 +209,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         mainMenu.addItem(appItem)
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: about, action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let pdfItem = NSMenuItem(title: zh ? "导出 PDF…" : "Export PDF…", action: #selector(exportPDF), keyEquivalent: "p")
+        pdfItem.keyEquivalentModifierMask = [.command]
+        pdfItem.target = self
+        appMenu.addItem(pdfItem)
         appMenu.addItem(.separator())
         let mini = NSMenuItem(title: miniTitle, action: #selector(toggleMini), keyEquivalent: "m")
         mini.keyEquivalentModifierMask = [.command, .shift]
@@ -299,6 +304,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private func saveFrameIfNeeded() {
         guard !miniMode, let window else { return }
         UserDefaults.standard.set(NSStringFromRect(window.frame), forKey: frameKey)
+    }
+
+    @objc private func exportPDF() {
+        guard let web = webView else { return }
+        web.createPDF(configuration: WKPDFConfiguration()) { result in
+            DispatchQueue.main.async {
+                guard case .success(let data) = result else { return }
+                let panel = NSSavePanel()
+                panel.nameFieldStringValue = "adhd-me.pdf"
+                panel.allowedContentTypes = [.pdf]
+                if panel.runModal() == .OK, let url = panel.url {
+                    try? data.write(to: url)
+                }
+            }
+        }
     }
 
     @objc private func toggleMini() {
