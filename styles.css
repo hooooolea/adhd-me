@@ -53,6 +53,9 @@ body {
   width: min(54vw, 260px);
   aspect-ratio: 1 / 1;
 }
+@media (min-width: 900px) {
+  .splash-card { width: 320px; }
+}
 .splash-bg,
 .splash-word {
   position: absolute;
