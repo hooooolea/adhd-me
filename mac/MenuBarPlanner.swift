@@ -345,7 +345,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         snapTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: false) { [weak self] _ in
             guard let self, self.tabMode, let window = self.window else { return }
             let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-            self.applyTabEdge(self.nearestEdge(for: window.frame, in: vf), to: window, in: vf, animated: true)
+            self.applyTabEdge(self.edgeForMouse(NSEvent.mouseLocation, in: vf), to: window, in: vf, animated: true)
         }
     }
     func windowDidResize(_ notification: Notification) { saveFrameIfNeeded() }
@@ -402,9 +402,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     private func autoTabEdge(for frame: NSRect, in vf: NSRect) -> String {
-        let left = abs(frame.minX - vf.minX)
         let top = abs(vf.maxY - frame.maxY)
-        return left <= top ? "left" : "top"
+        return top < 30 ? "top" : "left"
+    }
+
+    private func edgeForMouse(_ point: NSPoint, in vf: NSRect) -> String {
+        let distances: [(String, CGFloat)] = [
+            ("left", point.x - vf.minX),
+            ("right", vf.maxX - point.x),
+            ("top", vf.maxY - point.y),
+            ("bottom", point.y - vf.minY)
+        ]
+        return distances.min(by: { $0.1 < $1.1 })?.0 ?? "left"
     }
 
     private func nearestEdge(for frame: NSRect, in vf: NSRect) -> String {
