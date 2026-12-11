@@ -295,13 +295,6 @@ body.tab .stage,
 body.tab .quick-fab,
 body.tab .menu-btn,
 body.tab .splash { display: none !important; }
-.tab-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(200, 80, 63, 0.14);
-}
 body.tab.tab-top .side-tab,
 body.tab.tab-bottom .side-tab { flex-direction: row; gap: 8px; }
 body.tab.tab-top .tab-word,
