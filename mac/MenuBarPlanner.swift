@@ -384,7 +384,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             self.applyTabEdge(self.edgeForMouse(NSEvent.mouseLocation, in: vf), to: window, in: vf, animated: true)
         }
     }
-    func windowDidResize(_ notification: Notification) { saveFrameIfNeeded() }
+    func windowDidResize(_ notification: Notification) {
+        saveFrameIfNeeded()
+        if !tabMode { syncWebFrame() }
+    }
 
     private func saveFrameIfNeeded() {
         guard !miniMode, !tabMode, let window else { return }
@@ -498,6 +501,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.setFrame(target, display: true, animate: animated)
         isSnapping = false
         layoutTabHandle(edge)
+        syncWebFrame()
         applyTabPinToWeb()
     }
 
@@ -541,6 +545,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         applyTabEdge(edge, to: window, in: vf, animated: true)
         window.orderFrontRegardless()
         applyTabPinToWeb()
+        syncWebFrame()
         shellLog("collapse to side tab")
     }
 
@@ -558,12 +563,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         }
         (web as? DraggableWebView)?.allowsWindowDrag = false
         dragHandle?.isHidden = true
+        syncWebFrame()
         expandFrame = nil
         snapTimer?.invalidate()
         window.makeKeyAndOrderFront(nil)
         web.evaluateJavaScript("document.body.classList.remove('tab','tab-pinned','tab-left','tab-right','tab-top','tab-bottom')")
         shellLog("expand from side tab")
     }
+
+    private func syncWebFrame() {
+        guard let window, let web = webView, let content = window.contentView else { return }
+        web.frame = content.bounds
+    }
+
 
     // MARK: 本地服务
 

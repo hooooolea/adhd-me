@@ -326,7 +326,6 @@ body.tab-pinned .tab-pin { background: var(--accent); border-color: var(--accent
 body.in-shell #btn-tab { display: inline-flex; }
 
 
-body.tab-left body.tab-right body.tab-top body.tab-bottom 
 /* ---------------- 主舞台 ---------------- */
 
 .stage {
