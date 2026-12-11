@@ -138,6 +138,11 @@ final class LocalServer {
 
 // MARK: - App
 
+final class DraggableWebView: WKWebView {
+    var allowsWindowDrag = false
+    override var mouseDownCanMoveWindow: Bool { allowsWindowDrag }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var window: NSWindow?
     private var webView: WKWebView?
@@ -276,7 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         uc.add(self, name: "shell")
         config.userContentController = uc
 
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = DraggableWebView(frame: .zero, configuration: config)
         web.autoresizingMask = [.width, .height]
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -455,6 +460,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.styleMask = [.borderless]
         window.level = tabPinned ? .floating : .normal
         window.isMovableByWindowBackground = true
+        (web as? DraggableWebView)?.allowsWindowDrag = true
         let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let edge = tabEdge.isEmpty ? autoTabEdge(for: window.frame, in: vf) : tabEdge
         applyTabEdge(edge, to: window, in: vf, animated: true)
@@ -475,6 +481,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         } else {
             window.center()
         }
+        (web as? DraggableWebView)?.allowsWindowDrag = false
         expandFrame = nil
         snapTimer?.invalidate()
         window.makeKeyAndOrderFront(nil)

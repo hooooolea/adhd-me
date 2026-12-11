@@ -327,7 +327,7 @@ body.tab-pinned .tab-pin { background: var(--accent); border-color: var(--accent
   letter-spacing: 0.16em;
   color: var(--ink);
 }
-#btn-tab { display: none; flex: 0 0 auto; padding: 6px 9px; }
+#btn-tab { display: none; flex: 0 0 36px; }
 #btn-help { flex: 0 0 36px; }
 #btn-lang { flex: 0 0 44px; }
 body.in-shell #btn-tab { display: inline-flex; }
