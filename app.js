@@ -34,6 +34,8 @@
       appearanceTitle: '纸张与字体',
       switchLang: '切换语言',
       collapseTab: '收起为侧边标签',
+      tabButton: '贴边',
+      pinTop: '置顶',
       helpTitle: '使用帮助',
       help1: '按 N 或点右下角 ＋ 快速记一笔；Esc 关闭弹层。',
       help2: '条目右侧 → 单独迁移；To-Do 标题右侧「迁移」批量迁移未完成的事。',
@@ -179,6 +181,8 @@
       appearanceTitle: 'Paper & fonts',
       switchLang: 'Switch language',
       collapseTab: 'Collapse to side tab',
+      tabButton: 'Side',
+      pinTop: 'Pin',
       helpTitle: 'Help',
       help1: 'Press N or tap ＋ to capture something; Esc closes dialogs.',
       help2: 'Tap → on an item to move it; the Migrate button in To-Do moves several at once.',
@@ -1489,6 +1493,7 @@
     if (el.closest('#cal-next')) { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); return; }
     if (el.closest('#day-prev')) { selectDate(addDays(current, -1)); return; }
     if (el.closest('#day-next')) { selectDate(addDays(current, 1)); return; }
+    if (el.closest('#tab-pin')) { postShell('pin'); return; }
     if (el.closest('#btn-tab')) { postShell('collapse'); return; }
     if (el.closest('#side-tab')) { postShell('expand'); return; }
     if (el.closest('#btn-help')) { openModal('modal-help'); return; }

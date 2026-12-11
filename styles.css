@@ -310,6 +310,16 @@ body.tab.tab-bottom .tab-word {
   font-size: 20px;
   letter-spacing: 0.08em;
 }
+.tab-pin {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+body.tab-pinned .tab-pin { background: var(--accent); border-color: var(--accent); color: #fff; }
 .tab-word {
   writing-mode: vertical-rl;
   font-family: "Brush Script MT", "Snell Roundhand", "MaShanZheng", cursive;
@@ -317,7 +327,7 @@ body.tab.tab-bottom .tab-word {
   letter-spacing: 0.16em;
   color: var(--ink);
 }
-#btn-tab { display: none; flex: 0 0 36px; }
+#btn-tab { display: none; flex: 0 0 auto; padding: 6px 9px; }
 #btn-help { flex: 0 0 36px; }
 #btn-lang { flex: 0 0 44px; }
 body.in-shell #btn-tab { display: inline-flex; }

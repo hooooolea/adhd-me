@@ -226,12 +226,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         mini.target = self
         appMenu.addItem(mini)
 
-        let tabItem = NSMenuItem(title: zh ? "侧边标签" : "Side tab", action: #selector(toggleTab), keyEquivalent: "l")
+        let tabItem = NSMenuItem(title: zh ? "收起到侧边" : "Collapse to side", action: #selector(toggleTab), keyEquivalent: "l")
         tabItem.keyEquivalentModifierMask = [.command, .shift]
         tabItem.target = self
         appMenu.addItem(tabItem)
 
-        let pin = NSMenuItem(title: zh ? "固定侧边标签在最上方" : "Keep side tab on top", action: #selector(togglePin), keyEquivalent: "p")
+        let pin = NSMenuItem(title: zh ? "侧边标签置顶" : "Side tab on top", action: #selector(togglePin), keyEquivalent: "p")
         pin.keyEquivalentModifierMask = [.command, .shift]
         pin.state = tabPinned ? .on : .off
         pin.target = self
@@ -378,7 +378,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
 
     private func tabSize(for edge: String) -> NSSize {
-        return (edge == "top" || edge == "bottom") ? NSSize(width: 210, height: 56) : NSSize(width: 56, height: 210)
+        return (edge == "top" || edge == "bottom") ? NSSize(width: 250, height: 56) : NSSize(width: 56, height: 250)
     }
 
     private func autoTabEdge(for frame: NSRect, in vf: NSRect) -> String {
@@ -413,13 +413,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         tabEdge = edge
         UserDefaults.standard.set(edge, forKey: "AdhdMeTabEdge")
         guard !window.frame.equalTo(target) else {
-            webView?.evaluateJavaScript("document.body.classList.remove('tab-left','tab-right','tab-top','tab-bottom'); document.body.classList.add('tab','tab-\(edge)')")
+            applyTabPinToWeb()
             return
         }
         isSnapping = true
         window.setFrame(target, display: true, animate: animated)
         isSnapping = false
-        webView?.evaluateJavaScript("document.body.classList.remove('tab-left','tab-right','tab-top','tab-bottom'); document.body.classList.add('tab','tab-\(edge)')")
+        applyTabPinToWeb()
     }
 
     @objc private func toggleTab() {
@@ -430,7 +430,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         tabPinned.toggle()
         UserDefaults.standard.set(tabPinned, forKey: "AdhdMeTabPinned")
         pinItem?.state = tabPinned ? .on : .off
-        if tabMode { window?.level = tabPinned ? .floating : .normal }
+        if tabMode {
+            window?.level = tabPinned ? .floating : .normal
+            applyTabPinToWeb()
+        }
+    }
+
+    private func applyTabPinToWeb() {
+        let pinned = tabPinned ? "true" : "false"
+        let edge = tabEdge.isEmpty ? "left" : tabEdge
+        webView?.evaluateJavaScript("document.body.classList.remove('tab-left','tab-right','tab-top','tab-bottom'); document.body.classList.add('tab','tab-\(edge)'); document.body.classList.toggle('tab-pinned', \(pinned)); var b=document.getElementById('tab-pin'); if(b) b.setAttribute('aria-pressed', '\(pinned)');")
     }
 
     private func collapseToTab() {
@@ -450,7 +459,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let edge = tabEdge.isEmpty ? autoTabEdge(for: window.frame, in: vf) : tabEdge
         applyTabEdge(edge, to: window, in: vf, animated: true)
         window.orderFrontRegardless()
-        web.evaluateJavaScript("document.body.classList.add('tab', 'tab-\(edge)')")
+        applyTabPinToWeb()
         shellLog("collapse to side tab")
     }
 
@@ -469,7 +478,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         expandFrame = nil
         snapTimer?.invalidate()
         window.makeKeyAndOrderFront(nil)
-        web.evaluateJavaScript("document.body.classList.remove('tab','tab-left','tab-right','tab-top','tab-bottom')")
+        web.evaluateJavaScript("document.body.classList.remove('tab','tab-pinned','tab-left','tab-right','tab-top','tab-bottom')")
         shellLog("expand from side tab")
     }
 
@@ -513,6 +522,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                 if body == "mini" { toggleMini() }
                 else if body == "collapse" { collapseToTab() }
                 else if body == "expand" { expandFromTab() }
+                else if body == "pin" { togglePin() }
             }
         }
     }
@@ -527,10 +537,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         shellLog("web didFinish")
         webView.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))") { _, _ in }
-        if tabMode {
-            let edge = tabEdge.isEmpty ? "left" : tabEdge
-            webView.evaluateJavaScript("document.body.classList.add('tab','tab-\(edge)')")
-        }
+        if tabMode { applyTabPinToWeb() }
     }
 }
 
