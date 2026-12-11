@@ -143,23 +143,42 @@ final class DraggableWebView: WKWebView {
     override var mouseDownCanMoveWindow: Bool { allowsWindowDrag }
 }
 
+final class MainWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+}
+
 final class DragHandleView: NSView {
+    var onExpand: (() -> Void)?
+    var onPin: (() -> Void)?
+    var pinRegion = NSRect.zero
     private var startMouse = NSPoint.zero
     private var startOrigin = NSPoint.zero
+    private var moved = false
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
+
     override func mouseDown(with event: NSEvent) {
         guard let window else { return }
         startMouse = NSEvent.mouseLocation
         startOrigin = window.frame.origin
+        moved = false
     }
+
     override func mouseDragged(with event: NSEvent) {
         guard let window else { return }
         let now = NSEvent.mouseLocation
-        window.setFrameOrigin(NSPoint(
-            x: startOrigin.x + (now.x - startMouse.x),
-            y: startOrigin.y + (now.y - startMouse.y)
-        ))
+        let dx = now.x - startMouse.x
+        let dy = now.y - startMouse.y
+        if abs(dx) > 2 || abs(dy) > 2 { moved = true }
+        window.setFrameOrigin(NSPoint(x: startOrigin.x + dx, y: startOrigin.y + dy))
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        let p = convert(event.locationInWindow, from: nil)
+        guard !moved else { return }
+        if pinRegion.contains(p) { onPin?() } else { onExpand?() }
     }
 }
 
@@ -318,10 +337,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         container.addSubview(web)
         let handle = DragHandleView(frame: .zero)
         handle.isHidden = true
+        handle.onExpand = { [weak self] in self?.expandFromTab() }
+        handle.onPin = { [weak self] in self?.togglePin() }
         container.addSubview(handle)
         dragHandle = handle
 
-        let win = NSWindow(
+        let win = MainWindow(
             contentRect: NSRect(x: 0, y: 0, width: defaultWidth, height: defaultHeight),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
@@ -444,22 +465,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private func layoutTabHandle(_ edge: String) {
         guard let handle = dragHandle, let content = window?.contentView else { return }
         let b = content.bounds
-        let t: CGFloat = 20
-        switch edge {
-        case "right":
-            handle.frame = NSRect(x: b.maxX - t, y: 0, width: t, height: b.height)
-            handle.autoresizingMask = [.minXMargin, .height]
-        case "top":
-            handle.frame = NSRect(x: 0, y: b.maxY - t, width: b.width, height: t)
-            handle.autoresizingMask = [.width, .minYMargin]
-        case "bottom":
-            handle.frame = NSRect(x: 0, y: 0, width: b.width, height: t)
-            handle.autoresizingMask = [.width]
-        default:
-            handle.frame = NSRect(x: 0, y: 0, width: t, height: b.height)
-            handle.autoresizingMask = [.height]
+        handle.frame = b
+        handle.autoresizingMask = [.width, .height]
+        if edge == "left" || edge == "right" {
+            handle.pinRegion = NSRect(x: 0, y: 0, width: b.width, height: 56)
+        } else {
+            handle.pinRegion = NSRect(x: max(0, b.width - 110), y: 0, width: 110, height: b.height)
         }
-        shellLog("tab handle: \(handle.frame)")
     }
 
     private func applyTabEdge(_ edge: String, to window: NSWindow, in vf: NSRect, animated: Bool) {
