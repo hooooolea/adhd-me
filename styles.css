@@ -302,6 +302,14 @@ body.tab .splash { display: none !important; }
   background: var(--accent);
   box-shadow: 0 0 0 4px rgba(200, 80, 63, 0.14);
 }
+body.tab.tab-top .side-tab,
+body.tab.tab-bottom .side-tab { flex-direction: row; gap: 8px; }
+body.tab.tab-top .tab-word,
+body.tab.tab-bottom .tab-word {
+  writing-mode: horizontal-tb;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+}
 .tab-word {
   writing-mode: vertical-rl;
   font-family: "Brush Script MT", "Snell Roundhand", "MaShanZheng", cursive;

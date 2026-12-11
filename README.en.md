@@ -119,7 +119,7 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 
 - A standard macOS window with **red / yellow / green** buttons: close, minimize, resize. Window size and position are remembered.
-- **Side tab**: menu **adhd-me → Side tab** or `⌘⇧L` collapses the window into a vertical tab on the left edge; click it to expand. `⌘⇧P` toggles whether it stays on top.
+- **Side tab**: menu **adhd-me → Side tab** or `⌘⇧L` collapses the window into a tab. It first picks the left or top edge from the window position; drag it to any edge and it snaps and remembers where it was. Click to expand. `⌘⇧P` toggles whether it stays on top.
 - **Mini window**: menu **adhd-me → Mini window** or `⌘⇧M` shrinks it to the bottom-right corner, always on top, showing only the To-Do list. Press again to expand.
 - Closing the window quits the app; click the Dock icon to reopen it.
 - The **Edit** menu is present, so `⌘C / ⌘V / ⌘Z` work in inputs.

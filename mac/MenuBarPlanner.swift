@@ -148,6 +148,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private var normalFrame: NSRect?
     private var expandFrame: NSRect?
     private var tabMode = false
+    private var tabEdge = UserDefaults.standard.string(forKey: "AdhdMeTabEdge") ?? ""
+    private var snapTimer: Timer?
+    private var isSnapping = false
     private var tabPinned = UserDefaults.standard.object(forKey: "AdhdMeTabPinned") as? Bool ?? true
     private var pinItem: NSMenuItem?
     private let frameKey = "AdhdMeMainWindowFrameV2"
@@ -315,7 +318,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window = win
     }
 
-    func windowDidMove(_ notification: Notification) { saveFrameIfNeeded() }
+    func windowDidMove(_ notification: Notification) {
+        saveFrameIfNeeded()
+        guard tabMode, !isSnapping else { return }
+        snapTimer?.invalidate()
+        snapTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: false) { [weak self] _ in
+            guard let self, self.tabMode, let window = self.window else { return }
+            let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+            self.applyTabEdge(self.nearestEdge(for: window.frame, in: vf), to: window, in: vf, animated: true)
+        }
+    }
     func windowDidResize(_ notification: Notification) { saveFrameIfNeeded() }
 
     private func saveFrameIfNeeded() {
@@ -365,6 +377,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         webView?.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))")
     }
 
+    private func tabSize(for edge: String) -> NSSize {
+        return (edge == "top" || edge == "bottom") ? NSSize(width: 210, height: 56) : NSSize(width: 56, height: 210)
+    }
+
+    private func autoTabEdge(for frame: NSRect, in vf: NSRect) -> String {
+        let left = abs(frame.minX - vf.minX)
+        let top = abs(vf.maxY - frame.maxY)
+        return left <= top ? "left" : "top"
+    }
+
+    private func nearestEdge(for frame: NSRect, in vf: NSRect) -> String {
+        let distances: [(String, CGFloat)] = [
+            ("left", abs(frame.minX - vf.minX)),
+            ("right", abs(vf.maxX - frame.maxX)),
+            ("top", abs(vf.maxY - frame.maxY)),
+            ("bottom", abs(frame.minY - vf.minY))
+        ]
+        return distances.min(by: { $0.1 < $1.1 })?.0 ?? "left"
+    }
+
+    private func applyTabEdge(_ edge: String, to window: NSWindow, in vf: NSRect, animated: Bool) {
+        let size = tabSize(for: edge)
+        let f = window.frame
+        let midX = min(max(f.midX - size.width / 2, vf.minX), vf.maxX - size.width)
+        let midY = min(max(f.midY - size.height / 2, vf.minY), vf.maxY - size.height)
+        let origin: NSPoint
+        switch edge {
+        case "right": origin = NSPoint(x: vf.maxX - size.width, y: midY)
+        case "top": origin = NSPoint(x: midX, y: vf.maxY - size.height)
+        case "bottom": origin = NSPoint(x: midX, y: vf.minY)
+        default: origin = NSPoint(x: vf.minX, y: midY)
+        }
+        let target = NSRect(origin: origin, size: size)
+        tabEdge = edge
+        UserDefaults.standard.set(edge, forKey: "AdhdMeTabEdge")
+        guard !window.frame.equalTo(target) else {
+            webView?.evaluateJavaScript("document.body.classList.remove('tab-left','tab-right','tab-top','tab-bottom'); document.body.classList.add('tab','tab-\(edge)')")
+            return
+        }
+        isSnapping = true
+        window.setFrame(target, display: true, animate: animated)
+        isSnapping = false
+        webView?.evaluateJavaScript("document.body.classList.remove('tab-left','tab-right','tab-top','tab-bottom'); document.body.classList.add('tab','tab-\(edge)')")
+    }
+
     @objc private func toggleTab() {
         if tabMode { expandFromTab() } else { collapseToTab() }
     }
@@ -390,12 +447,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.level = tabPinned ? .floating : .normal
         window.isMovableByWindowBackground = true
         let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let w: CGFloat = 56
-        let h: CGFloat = 210
-        let frame = NSRect(x: vf.minX, y: vf.midY - h / 2, width: w, height: h)
-        window.setFrame(frame, display: true, animate: true)
+        let edge = tabEdge.isEmpty ? autoTabEdge(for: window.frame, in: vf) : tabEdge
+        applyTabEdge(edge, to: window, in: vf, animated: true)
         window.orderFrontRegardless()
-        web.evaluateJavaScript("document.body.classList.add('tab')")
+        web.evaluateJavaScript("document.body.classList.add('tab', 'tab-\(edge)')")
         shellLog("collapse to side tab")
     }
 
@@ -412,8 +467,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             window.center()
         }
         expandFrame = nil
+        snapTimer?.invalidate()
         window.makeKeyAndOrderFront(nil)
-        web.evaluateJavaScript("document.body.classList.remove('tab')")
+        web.evaluateJavaScript("document.body.classList.remove('tab','tab-left','tab-right','tab-top','tab-bottom')")
         shellLog("expand from side tab")
     }
 
@@ -471,6 +527,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         shellLog("web didFinish")
         webView.evaluateJavaScript("document.body.classList.toggle('mini', \(miniMode))") { _, _ in }
+        if tabMode {
+            let edge = tabEdge.isEmpty ? "left" : tabEdge
+            webView.evaluateJavaScript("document.body.classList.add('tab','tab-\(edge)')")
+        }
     }
 }
 
