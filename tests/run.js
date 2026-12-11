@@ -144,7 +144,7 @@ click($('#btn-appearance'));
 ok(!!$('#modal-settings [data-lang="en"]'), '有语言按钮');
 click($('#modal-settings [data-lang="en"]'));
 ok($('#btn-today').textContent === 'Back to today', '切到英文');
-ok($('#tpl-save').textContent === 'Save today as template', '英文设置文案');
+ok($('#tpl-save').textContent === 'Save this day', '英文设置文案');
 click($('#modal-settings [data-lang="zh"]'));
 ok($('#btn-today').textContent === '回到今天', '切回中文');
 ok(window.document.title === 'adhd-me · 每日计划', '标题切回中文');
@@ -196,6 +196,60 @@ if (delBtn) {
 } else {
   ok(false, '找不到待办');
 }
+
+
+
+console.log('16b. 撤销不覆盖其他编辑');
+click($('[data-add="todo"]'));
+$('#f-text').value = 'UndoA';
+click($('#add-ok'));
+click($('[data-add="todo"]'));
+$('#f-text').value = 'UndoB';
+click($('#add-ok'));
+const undoInputs = $$('#body-todo input.td-text');
+const bIn = undoInputs.filter(function (i) { return i.value === 'UndoB'; })[0];
+bIn.value = 'UndoB-edited';
+bIn.dispatchEvent(new window.Event('input', { bubbles: true }));
+const aIn = $$('#body-todo input.td-text').filter(function (i) { return i.value === 'UndoA'; })[0];
+click(aIn.closest('.todo-item').querySelector('.del'));
+click($('.toast-action'));
+ok($$('#body-todo input.td-text').some(function (i) { return i.value === 'UndoA'; }), '撤销恢复 A');
+ok($$('#body-todo input.td-text').some(function (i) { return i.value === 'UndoB-edited'; }), 'B 的编辑保留');
+
+console.log('17. 导入数据安全');
+function freshDom(seed) {
+  const d = new JSDOM(html, { url: 'http://localhost/', runScripts: 'outside-only', pretendToBeVisual: true });
+  d.window.alert = function () {};
+  d.window.confirm = function () { return true; };
+  'dummy';
+  d.window.localStorage.setItem('adhdme.v1', JSON.stringify(seed));
+  d.window.eval(js);
+  d.window.document.dispatchEvent(new d.window.Event('DOMContentLoaded', { bubbles: true }));
+  return d;
+}
+const dnow = new Date();
+const freshToday = dnow.getFullYear() + '-' + String(dnow.getMonth() + 1).padStart(2, '0') + '-' + String(dnow.getDate()).padStart(2, '0');
+const evilSeed = {
+  days: { [freshToday]: {
+    time: [], goals: [],
+    todos: [{ id: '"><b id="pwn">X</b><span data-id="', text: 'safe', done: false }],
+    motivation: '<img src=x onerror=alert(1)>', happiness: '', deferredLog: []
+  } },
+  settings: { lang: 'zh', paper: 'grid', font: 'hand', titleFont: '', texture: 'http://evil.example/x.png' }
+};
+const evilDom = freshDom(evilSeed);
+ok(!evilDom.window.document.getElementById('pwn'), '恶意 id 未被注入');
+const evTodo = evilDom.window.document.querySelector('.td-text');
+ok(!!evTodo && evTodo.value === 'safe', '合法内容保留');
+ok(!String(evilDom.window.document.getElementById('paper-texture').style.backgroundImage).includes('evil.example'), '远程纹理被丢弃');
+
+let brokenThrew = false;
+let brokenDom = null;
+try {
+  brokenDom = freshDom({ days: { [freshToday]: { time: 'not-an-array', goals: null, todos: {} } }, settings: {} });
+} catch (e) { brokenThrew = true; }
+ok(!brokenThrew, '坏数据不抛异常');
+ok(!!brokenDom && !!brokenDom.window.document.querySelector('#body-time'), '坏数据仍能渲染');
 
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败');
 process.exit(fail ? 1 : 0);

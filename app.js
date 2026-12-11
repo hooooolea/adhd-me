@@ -86,8 +86,8 @@
       textureHint: '默认的代码纸纹已经够用；想要真实扫描纸感时再上传一张无缝纹理。',
       dailyTemplate: '每日模板',
       noTemplate: '还没有模板',
-      saveTemplate: '把今天存为模板',
-      applyTemplate: '套用到今天',
+      saveTemplate: '把当前页存为模板',
+      applyTemplate: '套用到当前页',
       clearTemplate: '清空模板',
       autoTemplate: '打开空白的一天时自动套用',
       recurringTitle: '每日固定待办',
@@ -233,8 +233,8 @@
       textureHint: 'The generated grain is enough; upload a seamless texture for a scanned-paper look.',
       dailyTemplate: 'Daily template',
       noTemplate: 'No template yet',
-      saveTemplate: 'Save today as template',
-      applyTemplate: 'Apply to today',
+      saveTemplate: 'Save this day',
+      applyTemplate: 'Apply to this day',
       clearTemplate: 'Clear template',
       autoTemplate: 'Apply automatically on a blank day',
       recurringTitle: 'Recurring to-dos',
@@ -418,18 +418,131 @@
      存储
      ========================================================= */
 
+
+  function str(v, max) {
+    return (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max || 2000);
+  }
+
+  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  function normalizeDay(raw, strict) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      if (strict) throw new Error(t('alertInvalidBackup'));
+      raw = {};
+    }
+    var out = blankDay('');
+    var seen = {};
+    function safe(id) {
+      var v = typeof id === 'string' ? id : '';
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(v) || seen[v]) v = uid();
+      seen[v] = true;
+      return v;
+    }
+    function arr(v) { return Array.isArray(v) ? v : []; }
+    function obj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+
+    out.time = arr(raw.time).filter(obj).map(function (x) {
+      var item = { id: safe(x.id), start: str(x.start, 20), title: str(x.title, 500), periods: str(x.periods, 20), done: !!x.done };
+      if (isDate(x.deferredFrom)) item.deferredFrom = x.deferredFrom;
+      return item;
+    });
+    out.goals = arr(raw.goals).filter(obj).map(function (x) {
+      var kind = x.kind === 'count' ? 'count' : 'check';
+      var item = { id: safe(x.id), name: str(x.name, 500), kind: kind, done: !!x.done };
+      if (kind === 'count') {
+        item.target = Math.max(1, Math.min(100000, Number(x.target) || 1));
+        item.progress = Math.max(0, Math.min(item.target, Number(x.progress) || 0));
+      }
+      if (isDate(x.deferredFrom)) item.deferredFrom = x.deferredFrom;
+      return item;
+    });
+    out.todos = arr(raw.todos).filter(obj).map(function (x) {
+      var item = { id: safe(x.id), text: str(x.text, 2000), done: !!x.done };
+      if (isDate(x.deferredFrom)) item.deferredFrom = x.deferredFrom;
+      return item;
+    });
+    out.deferredLog = arr(raw.deferredLog).filter(obj).map(function (x) {
+      return { kind: x.kind === 'time' ? 'time' : 'todo', text: str(x.text, 500), to: isDate(x.to) ? x.to : '' };
+    }).filter(function (x) { return x.to; });
+    out.motivation = str(raw.motivation, 10000);
+    out.happiness = str(raw.happiness, 10000);
+    return out;
+  }
+
+  function normalizeSettings(raw) {
+    var s = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    var out = Object.assign({}, DEFAULT_SETTINGS);
+    out.lang = s.lang === 'en' ? 'en' : 'zh';
+    out.paper = PAPERS.some(function (p) { return p.id === s.paper; }) ? s.paper : DEFAULT_SETTINGS.paper;
+    out.font = FONTS.some(function (f) { return f.id === s.font; }) ? s.font : DEFAULT_SETTINGS.font;
+    out.titleFont = TITLE_FONTS.some(function (f) { return f.id === (s.titleFont || ''); }) ? (s.titleFont || '') : '';
+    out.grain = s.grain !== false;
+    out.autoTemplate = !!s.autoTemplate;
+    out.recurringTodos = str(s.recurringTodos, 5000);
+    var tex = String(s.texture || '');
+    out.texture = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(tex) ? tex : '';
+    return out;
+  }
+
+  function normalizeTemplate(raw, strict) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var d = normalizeDay(raw.day || raw, strict);
+    return {
+      id: (typeof raw.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(raw.id)) ? raw.id : uid(),
+      name: str(raw.name, 80) || t('defaultTemplate'),
+      day: { time: d.time, goals: d.goals, todos: d.todos, motivation: d.motivation, happiness: d.happiness, deferredLog: [] }
+    };
+  }
+
+  function normalizeBackup(obj, strict) {
+    if (!obj || !obj.days || typeof obj.days !== 'object' || Array.isArray(obj.days)) {
+      if (strict) throw new Error(t('alertInvalidBackup'));
+      obj = { days: {} };
+    }
+    var days = {};
+    Object.keys(obj.days).forEach(function (ds) {
+      if (!isDate(ds)) { if (strict) throw new Error(t('alertInvalidBackup')); return; }
+      var raw = obj.days[ds];
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { if (strict) throw new Error(t('alertInvalidBackup')); return; }
+      days[ds] = normalizeDay(raw, strict);
+    });
+    var templates = [];
+    if (Array.isArray(obj.templates)) {
+      obj.templates.forEach(function (tpl) { var n = normalizeTemplate(tpl, strict); if (n) templates.push(n); });
+    } else if (obj.template) {
+      var legacy = normalizeTemplate({ name: t('defaultTemplate'), day: obj.template }, strict);
+      if (legacy) templates.push(legacy);
+    }
+    var activeTemplateId = templates.some(function (tp) { return tp.id === obj.activeTemplateId; })
+      ? obj.activeTemplateId
+      : (templates[0] ? templates[0].id : null);
+    var active = templates.filter(function (tp) { return tp.id === activeTemplateId; })[0];
+    return {
+      days: days,
+      settings: normalizeSettings(obj.settings),
+      templates: templates,
+      activeTemplateId: activeTemplateId,
+      template: active ? active.day : null,
+      lastExport: isDate(obj.lastExport) ? obj.lastExport : ''
+    };
+  }
+
   function load() {
+    var raw = null;
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      raw = localStorage.getItem(STORE_KEY);
       if (!raw) return;
       var obj = JSON.parse(raw);
-      store.days = obj.days || {};
-      store.settings = Object.assign({}, DEFAULT_SETTINGS, obj.settings || {});
-      store.template = obj.template || null;
-      store.templates = obj.templates || (obj.template ? [{ id: 'legacy', name: '默认', day: obj.template }] : []);
-      store.activeTemplateId = obj.activeTemplateId || (store.templates[0] ? store.templates[0].id : null);
+      var norm = normalizeBackup(obj, false);
+      store.days = norm.days;
+      store.settings = norm.settings;
+      store.templates = norm.templates;
+      store.activeTemplateId = norm.activeTemplateId;
+      store.template = norm.template;
+      store.lastExport = norm.lastExport;
     } catch (e) {
       console.warn('读取本地数据失败', e);
+      try { if (raw) localStorage.setItem('adhdme.corrupt', raw); } catch (e2) {}
     }
   }
 
@@ -654,7 +767,7 @@
   function renderTimeItems(items) {
     if (!items.length) return '<div class="empty">' + esc(t('emptyTime')) + '</div>';
     return '<ul class="list">' + items.map(function (it) {
-      return '<li class="item time-item' + (it.done ? ' done' : '') + '" data-id="' + it.id + '">' +
+      return '<li class="item time-item' + (it.done ? ' done' : '') + '" data-id="' + esc(it.id) + '">' +
         '<button class="chk" data-act="toggle" title="' + esc(t('done')) + '">✓</button>' +
         '<input class="t-time" type="text" inputmode="numeric" data-f="start" placeholder="9:50" value="' + esc(it.start) + '">' +
         '<input class="t-title" type="text" data-f="title" placeholder="' + esc(t('phTitle')) + '" value="' + esc(it.title) + '">' +
@@ -672,7 +785,7 @@
       var reached = isCount ? (g.progress || 0) >= g.target : !!g.done;
       var prog = isCount ? '<span class="prog">' + (g.progress || 0) + '/' + g.target + '</span>' : '';
       var plus = isCount ? '<button class="mini plus" data-act="plus" title="+1">＋1</button>' : '';
-      return '<li class="item goal-item' + (reached ? ' done' : '') + '" data-id="' + g.id + '">' +
+      return '<li class="item goal-item' + (reached ? ' done' : '') + '" data-id="' + esc(g.id) + '">' +
         '<button class="chk" data-act="toggle" title="' + esc(t('done')) + '">✓</button>' +
         '<input class="g-name" type="text" data-f="name" value="' + esc(g.name) + '">' +
         prog + plus +
@@ -687,7 +800,7 @@
       var badge = td.deferredFrom
         ? '<span class="from-badge">' + esc(t('migratedFrom')) + fmtMD(td.deferredFrom) + '</span>'
         : '';
-      return '<li class="item todo-item' + (td.done ? ' done' : '') + '" data-id="' + td.id + '">' +
+      return '<li class="item todo-item' + (td.done ? ' done' : '') + '" data-id="' + esc(td.id) + '">' +
         '<button class="chk" data-act="toggle" title="' + esc(t('done')) + '">✓</button>' +
         '<input class="td-text" type="text" data-f="text" value="' + esc(td.text) + '">' +
         badge +
@@ -855,6 +968,9 @@
      ========================================================= */
 
   function download(filename, text, mime) {
+    if (postShell({ cmd: 'save', filename: filename, mime: mime || '', text: text })) {
+      return true;
+    }
     try {
       var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
       var url = URL.createObjectURL(blob);
@@ -880,7 +996,8 @@
       settings: store.settings,
       template: store.template,
       templates: store.templates,
-      activeTemplateId: store.activeTemplateId
+      activeTemplateId: store.activeTemplateId,
+      lastExport: store.lastExport || ''
     };
     if (download('adhd-me-backup-' + todayStr() + '.json', JSON.stringify(payload, null, 2), 'application/json')) {
       store.lastExport = todayStr();
@@ -936,21 +1053,11 @@
     reader.onload = function () {
       try {
         var obj = JSON.parse(String(reader.result));
-        if (!obj || !obj.days || typeof obj.days !== 'object') throw new Error(t('alertInvalidBackup'));
-        var badDay = Object.keys(obj.days).some(function (k) {
-          return !/^\d{4}-\d{2}-\d{2}$/.test(k) ||
-            !obj.days[k] || typeof obj.days[k] !== 'object' || Array.isArray(obj.days[k]);
-        });
-        if (badDay || (obj.settings && (typeof obj.settings !== 'object' || Array.isArray(obj.settings)))) {
-          throw new Error(t('alertInvalidBackup'));
-        }
+        var norm = normalizeBackup(obj, true);
         if (!confirm(t('confirmImport'))) return;
-        store.days = obj.days || {};
-        store.settings = Object.assign({}, DEFAULT_SETTINGS, obj.settings || {});
-        store.template = obj.template || null;
-      store.templates = obj.templates || (obj.template ? [{ id: 'legacy', name: '默认', day: obj.template }] : []);
-      store.activeTemplateId = obj.activeTemplateId || (store.templates[0] ? store.templates[0].id : null);
-        if (!save()) return;
+        var prev = store;
+        store = norm;
+        if (!save()) { store = prev; return; }
         applyLanguage();
         openSettings();
         showToast(t('toastImport'));
@@ -966,12 +1073,11 @@
     reader.onload = function () {
       try {
         var obj = JSON.parse(String(reader.result));
-        if (!obj || !obj.days || typeof obj.days !== 'object') throw new Error(t('alertInvalidBackup'));
+        if (!obj || !obj.days || typeof obj.days !== 'object' || Array.isArray(obj.days)) throw new Error(t('alertInvalidBackup'));
         var count = 0;
         Object.keys(obj.days).forEach(function (ds) {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
-          var inc = obj.days[ds];
-          if (!inc || typeof inc !== 'object' || Array.isArray(inc)) return;
+          if (!isDate(ds)) return;
+          var inc = normalizeDay(obj.days[ds], false);
           var cur = getDay(ds, true);
           ['time', 'goals', 'todos', 'deferredLog'].forEach(function (k) {
             (inc[k] || []).forEach(function (item) {
@@ -1059,7 +1165,13 @@
 
   function undoDelete() {
     if (!lastUndo) return;
-    store.days[lastUndo.date] = lastUndo.day;
+    var d = getDay(lastUndo.date, true);
+    var list = d[lastUndo.bucket] || (d[lastUndo.bucket] = []);
+    var exists = list.some(function (x) { return x.id === lastUndo.item.id; });
+    if (!exists) {
+      var idx = Math.max(0, Math.min(lastUndo.index, list.length));
+      list.splice(idx, 0, lastUndo.item);
+    }
     lastUndo = null;
     save();
     renderAll();
@@ -1296,7 +1408,14 @@
 
     if (act === 'del') {
       if (!confirm(t('confirmDelete'))) return;
-      lastUndo = { date: current, day: JSON.parse(JSON.stringify(day)) };
+      var bucket = timeItem ? 'time' : (goal ? 'goals' : 'todos');
+      var bucketList = day[bucket];
+      var bucketIndex = -1;
+      for (var bi = 0; bi < bucketList.length; bi++) {
+        if (bucketList[bi].id === id) { bucketIndex = bi; break; }
+      }
+      if (bucketIndex < 0) return;
+      lastUndo = { date: current, bucket: bucket, index: bucketIndex, item: JSON.parse(JSON.stringify(bucketList[bucketIndex])) };
       day.time = day.time.filter(function (x) { return x.id !== id; });
       day.goals = day.goals.filter(function (x) { return x.id !== id; });
       day.todos = day.todos.filter(function (x) { return x.id !== id; });
@@ -1404,7 +1523,7 @@
     }
     migrateList.innerHTML = items.map(function (td) {
       return '<label class="migrate-item">' +
-        '<input type="checkbox" data-mid="' + td.id + '" checked>' +
+        '<input type="checkbox" data-mid="' + esc(td.id) + '" checked>' +
         '<span>' + esc(td.text || t('noContentLabel')) + '</span></label>';
     }).join('');
     migrateDate.value = addDays(current, 1);
@@ -1522,7 +1641,10 @@
       return;
     }
 
-    if (el.closest('#btn-print')) { window.print(); return; }
+    if (el.closest('#btn-print')) {
+      if (!postShell({ cmd: 'pdf' })) window.print();
+      return;
+    }
     if (el.closest('#data-export')) { exportAll(); return; }
     if (el.closest('#day-export')) { exportDay(); return; }
 
@@ -1706,7 +1828,9 @@
   function postShell(msg) {
     if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shell) {
       window.webkit.messageHandlers.shell.postMessage(msg);
+      return true;
     }
+    return false;
   }
 
   function playSplash() {
@@ -1757,6 +1881,11 @@
     registerSW();
     maybeRemindBackup();
   }
+
+  window.addEventListener('pagehide', function () { save(); });
+  window.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') save();
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

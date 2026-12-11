@@ -87,25 +87,6 @@ body {
   .splash { display: none; }
 }
 
-@media print {
-  body { background: #fff; }
-  .sidebar, .menu-btn, .quick-fab, .splash, .modal, .toast { display: none !important; }
-  .stage { padding: 0; overflow: visible; }
-  .paper {
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    padding: 0;
-    box-shadow: none;
-    background: #fff;
-  }
-  .paper-texture, .paper-grain { display: none !important; }
-  .sections { display: block; }
-  .col-left, .col-right { padding: 0; border: 0; }
-  .sec { break-inside: avoid; }
-  .sec-body, .note { overflow: visible; }
-}
-
 button, input, textarea, select { font: inherit; color: inherit; }
 
 button { cursor: pointer; }
@@ -1029,7 +1010,9 @@ body.in-shell #btn-tab { display: inline-flex; }
   margin-left: 10px;
   border: 1px solid var(--line-strong);
   background: transparent;
-  color: var(--ink);
+  color: #fff7ea;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   padding: 2px 8px;
   font-size: 12px;
@@ -1056,7 +1039,7 @@ body.in-shell #btn-tab { display: inline-flex; }
   box-shadow: 0 6px 16px -8px rgba(40, 30, 16, 0.5);
 }
 
-@media (max-width: 1100px) {
+@media screen and (max-width: 1100px) {
   .menu-btn { display: flex; }
 
   .sidebar {
@@ -1109,7 +1092,7 @@ body.in-shell #btn-tab { display: inline-flex; }
 }
 
 /* 横屏：左右两栏，各自上下一半，铺满整屏 */
-@media (max-width: 1100px) and (orientation: landscape) {
+@media screen and (max-width: 1100px) and (orientation: landscape) {
   .stage { padding: 52px 12px 14px; }
 
   .paper {
@@ -1165,18 +1148,7 @@ body.in-shell #btn-tab { display: inline-flex; }
   .primary-btn { font-size: 15.5px; }
   .font-opt { font-size: 16.5px; }
   .check-line { font-size: 15.5px; }
-  .setting-input {
-  width: 100%;
-  border: 1px solid var(--line);
-  background: #fff;
-  border-radius: 8px;
-  padding: 7px 9px;
-  font-size: 14px;
-  color: var(--ink);
-  outline: none;
-}
-.setting-input:focus { border-color: var(--accent); }
-.hint { font-size: 13.5px; }
+  .hint { font-size: 13.5px; }
   .sw-label { font-size: 13px; }
   #quick-text { font-size: 18px; }
 }
@@ -1205,3 +1177,41 @@ body.mini .sections { grid-template-columns: 1fr; }
 body.mini .col-left { border-right: 0; padding-right: 0; }
 body.mini .sec-todo { flex: 1; }
 body.mini .sec-todo .sec-body { overflow-y: auto; }
+
+
+/* ---------------- 打印 / PDF ---------------- */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  .app { display: block !important; height: auto !important; overflow: visible !important; }
+  .sidebar, .menu-btn, .quick-fab, .splash, .modal, .toast, .page-nav { display: none !important; }
+  .stage { display: block !important; padding: 0 !important; overflow: visible !important; height: auto !important; }
+  .paper {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    background-image: none !important;
+    overflow: visible !important;
+  }
+  .paper-texture, .paper-grain { display: none !important; }
+  .sections { display: block !important; }
+  .col-left, .col-right { display: block !important; padding: 0 !important; border: 0 !important; }
+  .sec { break-inside: avoid; }
+  .sec-body { overflow: visible !important; }
+  .item { break-inside: avoid; }
+  .chk, .add, .mini, .mini-text { display: none !important; }
+  .item input, .note {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+  }
+  .note { height: auto !important; min-height: 0 !important; }
+  .date-line, .sec-head h3 { color: #000 !important; }
+}

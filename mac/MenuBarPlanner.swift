@@ -95,7 +95,7 @@ final class LocalServer {
 
             let fileURL = self.root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
             let rootPath = self.root.standardizedFileURL.path
-            guard fileURL.path.hasPrefix(rootPath) else {
+            guard fileURL.path == rootPath || fileURL.path.hasPrefix(rootPath + "/") else {
                 self.send(conn, status: 403, body: Data("Forbidden".utf8), mime: "text/plain")
                 return
             }
@@ -519,10 +519,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         }
     }
 
+    private func updatePinRegionFromWeb() {
+        guard tabMode, let handle = dragHandle else { return }
+        let js = "(function(){var e=document.getElementById('tab-pin');if(!e)return '';var r=e.getBoundingClientRect();return JSON.stringify({x:r.x,y:r.y,w:r.width,h:r.height,ih:innerHeight});})()"
+        webView?.evaluateJavaScript(js) { result, _ in
+            guard let s = result as? String,
+                  let data = s.data(using: .utf8),
+                  let obj = try? JSONSerialization.jsonObject(with: data),
+                  let d = obj as? [String: Any],
+                  let x = d["x"] as? Double, let y = d["y"] as? Double,
+                  let w = d["w"] as? Double, let h = d["h"] as? Double, let ih = d["ih"] as? Double else { return }
+            let pad: CGFloat = 6
+            handle.pinRegion = NSRect(
+                x: max(0, CGFloat(x) - pad),
+                y: max(0, CGFloat(ih - y - h) - pad),
+                width: CGFloat(w) + pad * 2,
+                height: CGFloat(h) + pad * 2
+            )
+        }
+    }
+
     private func applyTabPinToWeb() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.updatePinRegionFromWeb() }
         let pinned = tabPinned ? "true" : "false"
         let edge = tabEdge.isEmpty ? "left" : tabEdge
-        webView?.evaluateJavaScript("document.body.classList.remove('tab-left','tab-right','tab-top','tab-bottom'); document.body.classList.add('tab','tab-\(edge)'); document.body.classList.toggle('tab-pinned', \(pinned)); var b=document.getElementById('tab-pin'); if(b) b.setAttribute('aria-pressed', '\(pinned)');")
+        webView?.evaluateJavaScript("document.body.classList.remove('mini','tab-left','tab-right','tab-top','tab-bottom'); document.body.classList.add('tab','tab-\(edge)'); document.body.classList.toggle('tab-pinned', \(pinned)); var b=document.getElementById('tab-pin'); if(b) b.setAttribute('aria-pressed', '\(pinned)');")
     }
 
     private func collapseToTab() {
@@ -567,7 +588,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         expandFrame = nil
         snapTimer?.invalidate()
         window.makeKeyAndOrderFront(nil)
-        web.evaluateJavaScript("document.body.classList.remove('tab','tab-pinned','tab-left','tab-right','tab-top','tab-bottom')")
+        web.evaluateJavaScript("document.body.classList.remove('mini','tab','tab-pinned','tab-left','tab-right','tab-top','tab-bottom')")
         shellLog("expand from side tab")
     }
 
@@ -604,6 +625,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         server = srv
     }
 
+    private func saveFile(_ dict: [String: Any]) {
+        let name = (dict["filename"] as? String) ?? "adhd-me.txt"
+        let text = (dict["text"] as? String) ?? ""
+        let mime = (dict["mime"] as? String) ?? ""
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name
+        if mime.contains("json") { panel.allowedContentTypes = [.json] }
+        else if mime.contains("markdown") { panel.allowedContentTypes = [.plainText] }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            shellLog("save failed: \(error)")
+        }
+    }
+
     private func loadSite() {
         guard port != 0, let web = webView else { return }
         web.load(URLRequest(url: URL(string: "http://127.0.0.1:\(port)/index.html")!))
@@ -618,6 +655,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                 else if body == "collapse" { collapseToTab() }
                 else if body == "expand" { expandFromTab() }
                 else if body == "pin" { togglePin() }
+            } else if let dict = message.body as? [String: Any], let cmd = dict["cmd"] as? String {
+                if cmd == "save" { saveFile(dict) }
+                else if cmd == "pdf" { exportPDF() }
             }
         }
     }
@@ -645,6 +685,14 @@ extension AppDelegate {
         panel.addButton(withTitle: zh ? "确定" : "OK")
         panel.runModal()
         completionHandler()
+    }
+
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        if panel.runModal() == .OK { completionHandler(panel.urls) } else { completionHandler(nil) }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {

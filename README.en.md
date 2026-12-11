@@ -66,8 +66,8 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 - **Paper** — grid / lined / dotted / cream / kraft / aged. All six are generated with CSS + SVG, no image assets.
 - **Grain** — a procedural paper grain you can toggle, plus an optional uploaded texture overlay.
 - **Fonts** — body and heading fonts are configured separately.
-  - Body: Hand / Sans / Serif / Round / Mono / Xingkai / Hannotate / HanziPen / Baoli / Weibei
-  - Heading: Same as body / Xingkai / Hannotate / HanziPen / Baoli / Weibei / English script
+  - Body: Hand / Sans / Serif / Round / Mono / Xingkai / Hannotate / HanziPen / Baoli / Weibei / Brush
+  - Heading: Same as body / Xingkai / Hannotate / HanziPen / Baoli / Weibei / English script / Brush
 - **Desktop text** is larger by default; mobile text is compacted to fit the two-column layout.
 
 <p align="center"><img src="screenshots/settings.png" alt="Appearance & settings" width="560"></p>
@@ -138,7 +138,7 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 │   ├── MenuBarPlanner.swift # desktop shell (Swift + WKWebView)
 │   ├── AppIcon.icns         # app icon
 │   └── build.sh             # packaging script
-├── tests/run.js            # 49 UI tests (jsdom)
+├── tests/run.js            # 56 UI tests (jsdom)
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
 ├── screenshots/            # README images
@@ -178,7 +178,7 @@ git commit -m "update"
 git push
 ```
 
-Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are referenced with a version query (`?v=N`); bump `N` after style or script changes to bypass mobile/browser caches.
+Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are referenced with a version query (`?v=N`); bump `N` after changes, and bump `CACHE` plus the `CORE` URLs in `sw.js`, otherwise an installed PWA may keep serving the old cache.
 
 ## Data & backup
 
@@ -196,11 +196,10 @@ Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are re
 
 ## Roadmap
 
-- Bundle an open-source Chinese handwriting font (e.g. Ma Shan Zheng, Long Cang) so phones can show artistic text too
 - Editable cover / signature title (a handwriting logo on a colored background)
-- Archive search, month view
+- Month view and streak stats
 - Focus timer (Pomodoro)
-- Export to PDF
+- More cross-platform fonts (Long Cang, HanziPen, ...)
 
 ## Notes
 
