@@ -143,6 +143,11 @@ final class DraggableWebView: WKWebView {
     override var mouseDownCanMoveWindow: Bool { allowsWindowDrag }
 }
 
+final class DragHandleView: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var window: NSWindow?
     private var webView: WKWebView?
@@ -158,6 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private var isSnapping = false
     private var tabPinned = UserDefaults.standard.object(forKey: "AdhdMeTabPinned") as? Bool ?? true
     private var pinItem: NSMenuItem?
+    private var dragHandle: DragHandleView?
     private let frameKey = "AdhdMeMainWindowFrameV2"
     private let zh = (Locale.preferredLanguages.first ?? "en").hasPrefix("zh")
 
@@ -291,6 +297,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let screenFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 900)
         let defaultWidth = min(1280, screenFrame.width - 40)
         let defaultHeight = min(860, screenFrame.height - 40)
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: defaultWidth, height: defaultHeight))
+        container.autoresizingMask = [.width, .height]
+        web.frame = container.bounds
+        container.addSubview(web)
+        let handle = DragHandleView(frame: .zero)
+        handle.isHidden = true
+        container.addSubview(handle)
+        dragHandle = handle
+
         let win = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: defaultWidth, height: defaultHeight),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -299,7 +314,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         )
         win.title = "adhd-me"
         win.minSize = NSSize(width: 340, height: 420)
-        win.contentView = web
+        win.contentView = container
         win.isReleasedWhenClosed = false
         win.delegate = self
         win.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -402,6 +417,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         return distances.min(by: { $0.1 < $1.1 })?.0 ?? "left"
     }
 
+    private func layoutTabHandle(_ edge: String) {
+        guard let handle = dragHandle, let content = window?.contentView else { return }
+        let b = content.bounds
+        let t: CGFloat = 14
+        switch edge {
+        case "right":
+            handle.frame = NSRect(x: b.maxX - t, y: 0, width: t, height: b.height)
+            handle.autoresizingMask = [.minXMargin, .height]
+        case "top":
+            handle.frame = NSRect(x: 0, y: b.maxY - t, width: b.width, height: t)
+            handle.autoresizingMask = [.width, .minYMargin]
+        case "bottom":
+            handle.frame = NSRect(x: 0, y: 0, width: b.width, height: t)
+            handle.autoresizingMask = [.width]
+        default:
+            handle.frame = NSRect(x: 0, y: 0, width: t, height: b.height)
+            handle.autoresizingMask = [.height]
+        }
+        shellLog("tab handle: \(handle.frame)")
+    }
+
     private func applyTabEdge(_ edge: String, to window: NSWindow, in vf: NSRect, animated: Bool) {
         let size = tabSize(for: edge)
         let f = window.frame
@@ -418,12 +454,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         tabEdge = edge
         UserDefaults.standard.set(edge, forKey: "AdhdMeTabEdge")
         guard !window.frame.equalTo(target) else {
+            layoutTabHandle(edge)
             applyTabPinToWeb()
             return
         }
         isSnapping = true
         window.setFrame(target, display: true, animate: animated)
         isSnapping = false
+        layoutTabHandle(edge)
         applyTabPinToWeb()
     }
 
@@ -460,7 +498,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.styleMask = [.borderless]
         window.level = tabPinned ? .floating : .normal
         window.isMovableByWindowBackground = true
-        (web as? DraggableWebView)?.allowsWindowDrag = true
+        (web as? DraggableWebView)?.allowsWindowDrag = false
+        dragHandle?.isHidden = false
         let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let edge = tabEdge.isEmpty ? autoTabEdge(for: window.frame, in: vf) : tabEdge
         applyTabEdge(edge, to: window, in: vf, animated: true)
@@ -482,6 +521,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             window.center()
         }
         (web as? DraggableWebView)?.allowsWindowDrag = false
+        dragHandle?.isHidden = true
         expandFrame = nil
         snapTimer?.invalidate()
         window.makeKeyAndOrderFront(nil)

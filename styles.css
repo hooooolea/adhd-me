@@ -332,6 +332,13 @@ body.tab-pinned .tab-pin { background: var(--accent); border-color: var(--accent
 #btn-lang { flex: 0 0 44px; }
 body.in-shell #btn-tab { display: inline-flex; }
 
+
+.tab-grip { position: absolute; pointer-events: none; opacity: 0.45; }
+body.tab-left .tab-grip { left: 0; top: 0; bottom: 0; width: 14px; background: repeating-linear-gradient(180deg, var(--line-strong) 0 2px, transparent 2px 9px); }
+body.tab-right .tab-grip { right: 0; top: 0; bottom: 0; width: 14px; background: repeating-linear-gradient(180deg, var(--line-strong) 0 2px, transparent 2px 9px); }
+body.tab-top .tab-grip { top: 0; left: 0; right: 0; height: 14px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 2px, transparent 2px 9px); }
+body.tab-bottom .tab-grip { bottom: 0; left: 0; right: 0; height: 14px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 2px, transparent 2px 9px); }
+
 /* ---------------- 主舞台 ---------------- */
 
 .stage {
