@@ -144,8 +144,23 @@ final class DraggableWebView: WKWebView {
 }
 
 final class DragHandleView: NSView {
-    override var mouseDownCanMoveWindow: Bool { true }
+    private var startMouse = NSPoint.zero
+    private var startOrigin = NSPoint.zero
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
+    override func mouseDown(with event: NSEvent) {
+        guard let window else { return }
+        startMouse = NSEvent.mouseLocation
+        startOrigin = window.frame.origin
+    }
+    override func mouseDragged(with event: NSEvent) {
+        guard let window else { return }
+        let now = NSEvent.mouseLocation
+        window.setFrameOrigin(NSPoint(
+            x: startOrigin.x + (now.x - startMouse.x),
+            y: startOrigin.y + (now.y - startMouse.y)
+        ))
+    }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
@@ -429,7 +444,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     private func layoutTabHandle(_ edge: String) {
         guard let handle = dragHandle, let content = window?.contentView else { return }
         let b = content.bounds
-        let t: CGFloat = 14
+        let t: CGFloat = 20
         switch edge {
         case "right":
             handle.frame = NSRect(x: b.maxX - t, y: 0, width: t, height: b.height)
@@ -506,7 +521,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         tabMode = true
         window.styleMask = [.borderless]
         window.level = tabPinned ? .floating : .normal
-        window.isMovableByWindowBackground = true
+        window.isMovableByWindowBackground = false
         (web as? DraggableWebView)?.allowsWindowDrag = false
         dragHandle?.isHidden = false
         let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
