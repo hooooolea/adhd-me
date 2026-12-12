@@ -30,7 +30,25 @@ python3 -m http.server 8000
 
 也可以直接用 Chrome 打开 `index.html`；若发现刷新后数据没保存，请改用本地起服务方式（Safari 对 `file://` 的存储限制较多）。
 
-### macOS 桌面版
+### 手机 / iOS
+
+### 装到 iPhone / iPad 主屏（推荐）
+
+1. 用 **Safari** 打开 <https://hooooolea.github.io/adhd-me/>
+2. 点底部分享按钮 → **添加到主屏幕**
+3. 之后从主屏幕打开，独立全屏运行，不显示 Safari 地址栏
+
+- 首次打开需要联网；Service Worker 缓存后，断网也能继续用。
+- 数据只存在这台 iPhone 的 Safari/PWA 本地，和电脑、Mac App 都不互通。
+- 换机或重装前：设置 → **导出全部（.json）** → 存到「文件」；新设备用「导入备份」。
+- 字体：iOS 没有 Mac 的楷体/手札等系统字体，需要跨平台一致时请选内置的 **毛笔**；其他字体可能回退。
+- 手机上点输入框时 Safari 可能自动放大页面（字号小于 16px 的常见行为）。
+
+### 直接从 Safari 用
+
+也可以不装，直接在 Safari 里用；只是没有独立窗口，清理 Safari 数据时记录更容易一起丢，建议仍然装到主屏并定期导出备份。
+
+## macOS 桌面版
 
 ```bash
 bash mac/build.sh

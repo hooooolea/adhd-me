@@ -30,7 +30,25 @@ python3 -m http.server 8000
 
 You can also open `index.html` directly in Chrome. If data does not persist after a refresh, use the local server approach instead (Safari has stricter storage rules for `file://`).
 
-### macOS desktop app
+### Phone / iOS
+
+### Add to the iPhone / iPad Home Screen (recommended)
+
+1. Open <https://hooooolea.github.io/adhd-me/> in **Safari**
+2. Tap the Share button → **Add to Home Screen**
+3. Open it from the Home Screen — it runs standalone without Safari chrome
+
+- The first open needs a connection; after the service worker caches the app, it works offline.
+- Data stays in Safari/PWA storage on that iPhone only; it is separate from your Mac and browser.
+- Before switching devices: Settings → **Export all (.json)** → save to Files; import it on the new device.
+- Fonts: iOS does not have the macOS Kaiti/Hannotate system fonts. Pick the bundled **Brush** font for a consistent look; other choices may fall back.
+- Safari may zoom the page when focusing an input whose font size is below 16px.
+
+### Using it directly in Safari
+
+You can skip installing and use it in Safari, but there is no standalone window and clearing Safari data is more likely to erase entries. Installing to the Home Screen and exporting backups is safer.
+
+## macOS desktop app
 
 ```bash
 bash mac/build.sh
