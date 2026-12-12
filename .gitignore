@@ -2,3 +2,6 @@ mac/*.app/
 .DS_Store
 
 node_modules/
+
+.wrangler-home/
+.wrangler-logs/
