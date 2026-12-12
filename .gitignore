@@ -11,3 +11,5 @@ dist/
 .tools/
 .supabase-home/
 .secrets/
+.wrangler/
+supabase/.temp/
