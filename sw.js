@@ -1,10 +1,10 @@
 /* adhd-me service worker: offline-first for the app shell */
-const CACHE = 'adhdme-v46';
+const CACHE = 'adhdme-v47';
 const CORE = [
   './',
   './index.html',
-  './styles.css?v=46',
-  './app.js?v=46',
+  './styles.css?v=47',
+  './app.js?v=47',
   './manifest.webmanifest',
   './favicon-32.png',
   './apple-touch-icon.png',

@@ -1816,6 +1816,24 @@
   }, true);
 
   document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    var target = e.target;
+    if (!target || !target.closest) return;
+    if (target.tagName === 'TEXTAREA') {
+      if (!(e.metaKey || e.ctrlKey)) return;
+    } else if (!target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"])')) {
+      return;
+    }
+    var modal = target.closest('.modal:not(.hidden)');
+    if (!modal) return;
+    if (target.id === 'quick-text') return;
+    var primary = modal.querySelector('[data-enter-default]');
+    if (!primary || primary.disabled) return;
+    e.preventDefault();
+    primary.click();
+  });
+
+  document.addEventListener('keydown', function (e) {
     var fileLabel = e.target && e.target.closest ? e.target.closest('.file-btn') : null;
     if (fileLabel && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();

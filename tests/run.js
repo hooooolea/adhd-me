@@ -279,5 +279,24 @@ texInput.dispatchEvent(new texDom.window.Event('change', { bubbles: true }));
 ok(texAlerts.some(function (m) { return m.indexOf('1.5') >= 0; }), '超限纹理有提示');
 ok(!String(texDom.window.document.getElementById('paper-texture').style.backgroundImage).includes('data:image'), '超限纹理未应用');
 
+
+console.log('19. 回车确定');
+click($('[data-add="todo"]'));
+ok(!$('#modal-add').classList.contains('hidden'), '添加弹层已打开');
+const enterInput = $('#f-text');
+enterInput.value = 'Enter task';
+enterInput.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+ok($('#modal-add').classList.contains('hidden'), '回车关闭添加弹层');
+ok($$('#body-todo input.td-text').some(function (i) { return i.value === 'Enter task'; }), '回车添加条目');
+
+click($('[data-add="todo"]'));
+const imeInput = $('#f-text');
+imeInput.value = 'IME task';
+const imeEvent = new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+Object.defineProperty(imeEvent, 'isComposing', { value: true });
+imeInput.dispatchEvent(imeEvent);
+ok(!$('#modal-add').classList.contains('hidden'), '输入法选词时不提交');
+click($('#modal-add [data-close]'));
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败');
 process.exit(fail ? 1 : 0);

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -132,7 +132,7 @@
     <div class="modal-fields" id="add-fields"></div>
     <div class="modal-actions">
       <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
-      <button class="primary-btn" id="add-ok" data-i18n="add">添加</button>
+      <button class="primary-btn" id="add-ok" data-enter-default data-i18n="add">添加</button>
     </div>
   </div>
 </div>
@@ -146,7 +146,7 @@
     </div>
     <div class="modal-actions">
       <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
-      <button class="primary-btn" id="defer-ok" data-i18n="migrate">迁移</button>
+      <button class="primary-btn" id="defer-ok" data-enter-default data-i18n="migrate">迁移</button>
     </div>
   </div>
 </div>
@@ -162,7 +162,7 @@
     <div class="modal-actions">
       <button class="ghost-btn" id="migrate-toggle" data-i18n="selectAll">全选 / 全不选</button>
       <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
-      <button class="primary-btn" id="migrate-ok" data-i18n="migrate">迁移</button>
+      <button class="primary-btn" id="migrate-ok" data-enter-default data-i18n="migrate">迁移</button>
     </div>
   </div>
 </div>
@@ -177,7 +177,7 @@
     <div class="modal-actions">
       <button class="ghost-btn" data-close data-i18n="cancel">取消</button>
       <button class="ghost-btn" id="quick-happiness" data-i18n="addHappiness">加到 Happiness</button>
-      <button class="primary-btn" id="quick-todo" data-i18n="addTodoBtn">加到 To-Do</button>
+      <button class="primary-btn" id="quick-todo" data-enter-default data-i18n="addTodoBtn">加到 To-Do</button>
     </div>
   </div>
 </div>
@@ -194,7 +194,7 @@
       <p data-i18n="help5">侧栏底部或设置里可以切换 中文 / English。</p>
     </div>
     <div class="modal-actions">
-      <button class="primary-btn" data-close data-i18n="finish">完成</button>
+      <button class="primary-btn" data-close data-enter-default data-i18n="finish">完成</button>
     </div>
   </div>
 </div>
@@ -269,11 +269,11 @@
     </div>
 
     <div class="modal-actions">
-      <button class="primary-btn" data-close data-i18n="finish">完成</button>
+      <button class="primary-btn" data-close data-enter-default data-i18n="finish">完成</button>
     </div>
   </div>
 </div>
 
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>

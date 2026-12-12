@@ -158,7 +158,7 @@ open "mac/adhd-me.app"
 │   ├── MenuBarPlanner.swift # 桌面外壳（Swift + WKWebView）
 │   ├── AppIcon.icns         # 应用图标
 │   └── build.sh             # 打包脚本
-├── tests/run.js            # 62 项 UI 测试（jsdom）
+├── tests/run.js            # 66 项 UI 测试（jsdom）
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
 ├── design/                 # 图标 / 社交预览源文件

@@ -158,7 +158,7 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 │   ├── MenuBarPlanner.swift # desktop shell (Swift + WKWebView)
 │   ├── AppIcon.icns         # app icon
 │   └── build.sh             # packaging script
-├── tests/run.js            # 62 UI tests (jsdom)
+├── tests/run.js            # 66 UI tests (jsdom)
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
 ├── design/                 # icon / social-preview sources

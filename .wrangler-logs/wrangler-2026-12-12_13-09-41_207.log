@@ -1,0 +1,10 @@
+
+--- 2026-12-12T13:09:41.269Z debug
+🪵  Writing logs to "/Users/ejuer/Desktop/github/adhd-me/.wrangler-logs/wrangler-2026-12-12_13-09-41_207.log"
+---
+
+--- 2026-12-12T13:09:41.269Z warn
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+---

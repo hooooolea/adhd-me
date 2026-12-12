@@ -1,0 +1,76 @@
+
+--- 2026-12-12T13:08:25.402Z debug
+🪵  Writing logs to "/Users/ejuer/Desktop/github/adhd-me/.wrangler-logs/wrangler-2026-12-12_13-08-25_335.log"
+---
+
+--- 2026-12-12T13:08:25.402Z warn
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+---
+
+--- 2026-12-12T13:08:25.413Z debug
+.env file not found at "/Users/ejuer/Desktop/github/adhd-me/.env". Continuing... For more details, refer to https://developers.cloudflare.com/workers/wrangler/system-environment-variables/
+---
+
+--- 2026-12-12T13:08:25.413Z debug
+.env file not found at "/Users/ejuer/Desktop/github/adhd-me/.env.local". Continuing... For more details, refer to https://developers.cloudflare.com/workers/wrangler/system-environment-variables/
+---
+
+--- 2026-12-12T13:08:25.514Z log
+
+ ⛅️ wrangler 4.83.0
+───────────────────
+---
+
+--- 2026-12-12T13:08:25.522Z debug
+Metrics dispatcher: Posting data {"deviceId":"7dfb7c5e-3a4b-4759-9518-14c29e598d96","event":"wrangler command started","timestamp":1797080905522,"properties":{"amplitude_session_id":1797080905517,"amplitude_event_id":0,"wranglerVersion":"4.83.0","wranglerMajorVersion":4,"wranglerMinorVersion":83,"wranglerPatchVersion":0,"osPlatform":"Mac OS","osVersion":"Darwin Kernel Version 25.2.0: Tue Nov 18 21:09:49 PST 2025; root:xnu-12377.61.12~1/RELEASE_ARM64_T8142","nodeVersion":26,"isFirstUsage":false,"configFileType":"none","isCI":false,"isPagesCI":false,"isWorkersCI":false,"isInteractive":false,"hasAssets":false,"agent":null,"argsUsed":[],"argsCombination":"","sanitizedCommand":"whoami","sanitizedArgs":{}}}
+---
+
+--- 2026-12-12T13:08:25.529Z log
+Getting User settings...
+---
+
+--- 2026-12-12T13:08:25.530Z debug
+fetching auth token grant_type=refresh_token&refresh_token=cfort_7GnounUgLr5cE0AwceIjFsIHOrEFGYlFZGlZAL0Wj4M.hDnD8cbCatLUREX7ANkBj6gPccDe_x2WL652oGio2yE&client_id=54d11594-84e4-41aa-b438-e81b8fa78ee7
+---
+
+--- 2026-12-12T13:08:25.530Z debug
+Checking if domain has Access enabled: dash.cloudflare.com
+---
+
+--- 2026-12-12T13:08:25.530Z debug
+Access switch not cached for: dash.cloudflare.com
+---
+
+--- 2026-12-12T13:08:26.549Z debug
+Fetching auth token from https://dash.cloudflare.com/oauth2/token
+---
+
+--- 2026-12-12T13:08:30.033Z debug
+Metrics dispatcher: Posting data {"deviceId":"7dfb7c5e-3a4b-4759-9518-14c29e598d96","event":"wrangler command errored","timestamp":1797080910033,"properties":{"amplitude_session_id":1797080905517,"amplitude_event_id":1,"wranglerVersion":"4.83.0","wranglerMajorVersion":4,"wranglerMinorVersion":83,"wranglerPatchVersion":0,"osPlatform":"Mac OS","osVersion":"Darwin Kernel Version 25.2.0: Tue Nov 18 21:09:49 PST 2025; root:xnu-12377.61.12~1/RELEASE_ARM64_T8142","nodeVersion":26,"isFirstUsage":false,"configFileType":"none","isCI":false,"isPagesCI":false,"isWorkersCI":false,"isInteractive":false,"hasAssets":false,"agent":null,"argsUsed":[],"argsCombination":"","sanitizedCommand":"whoami","sanitizedArgs":{},"durationMs":4619,"errorType":"UserError"}}
+---
+
+--- 2026-12-12T13:08:30.035Z log
+
+---
+
+--- 2026-12-12T13:08:30.037Z error
+✘ [ERROR] Not logged in.
+
+
+---
+
+--- 2026-12-12T13:08:30.037Z debug
+Error: Not logged in.
+    at requireLoggedIn (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:131482:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async performApiFetch (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:131381:3)
+    at async fetchInternal (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:131423:20)
+    at async fetchResult (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:131632:47)
+    at async getEmail (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:297306:23)
+    at async getUserInfo (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:297273:59)
+    at async whoami (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:297128:16)
+    at async Object.handler (/opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:297482:9)
+    at async /opt/homebrew/lib/node_modules/wrangler/wrangler-dist/cli.js:182085:26
+---

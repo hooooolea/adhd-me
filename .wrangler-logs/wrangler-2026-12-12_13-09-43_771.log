@@ -1,0 +1,80 @@
+
+--- 2026-12-12T13:09:43.835Z debug
+🪵  Writing logs to "/Users/ejuer/Desktop/github/adhd-me/.wrangler-logs/wrangler-2026-12-12_13-09-43_771.log"
+---
+
+--- 2026-12-12T13:09:43.835Z warn
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+---
+
+--- 2026-12-12T13:09:43.843Z debug
+.env file not found at "/Users/ejuer/Desktop/github/adhd-me/.env". Continuing... For more details, refer to https://developers.cloudflare.com/workers/wrangler/system-environment-variables/
+---
+
+--- 2026-12-12T13:09:43.843Z debug
+.env file not found at "/Users/ejuer/Desktop/github/adhd-me/.env.local". Continuing... For more details, refer to https://developers.cloudflare.com/workers/wrangler/system-environment-variables/
+---
+
+--- 2026-12-12T13:09:43.945Z log
+
+ ⛅️ wrangler 4.83.0
+───────────────────
+---
+
+--- 2026-12-12T13:09:43.948Z debug
+Metrics dispatcher: Posting data {"deviceId":"7dfb7c5e-3a4b-4759-9518-14c29e598d96","event":"wrangler command started","timestamp":1797080983948,"properties":{"amplitude_session_id":1797080983947,"amplitude_event_id":0,"wranglerVersion":"4.83.0","wranglerMajorVersion":4,"wranglerMinorVersion":83,"wranglerPatchVersion":0,"osPlatform":"Mac OS","osVersion":"Darwin Kernel Version 25.2.0: Tue Nov 18 21:09:49 PST 2025; root:xnu-12377.61.12~1/RELEASE_ARM64_T8142","nodeVersion":26,"isFirstUsage":false,"configFileType":"none","isCI":false,"isPagesCI":false,"isWorkersCI":false,"isInteractive":false,"hasAssets":false,"agent":null,"argsUsed":[],"argsCombination":"","sanitizedCommand":"login","sanitizedArgs":{}}}
+---
+
+--- 2026-12-12T13:09:43.954Z log
+Attempting to login via OAuth...
+---
+
+--- 2026-12-12T13:09:43.957Z log
+Visit this link to authenticate: https://dash.cloudflare.com/oauth2/auth?response_type=code&client_id=54d11594-84e4-41aa-b438-e81b8fa78ee7&redirect_uri=http%3A%2F%2Flocalhost%3A8976%2Foauth%2Fcallback&scope=account%3Aread%20user%3Aread%20workers%3Awrite%20workers_kv%3Awrite%20workers_routes%3Awrite%20workers_scripts%3Awrite%20workers_tail%3Aread%20d1%3Awrite%20pages%3Awrite%20zone%3Aread%20ssl_certs%3Awrite%20ai%3Awrite%20ai-search%3Awrite%20ai-search%3Arun%20queues%3Awrite%20pipelines%3Awrite%20secrets_store%3Awrite%20artifacts%3Awrite%20flagship%3Awrite%20containers%3Awrite%20cloudchamber%3Awrite%20connectivity%3Aadmin%20email_routing%3Awrite%20email_sending%3Awrite%20browser%3Awrite%20offline_access&state=MI4zp2_whfclsOyvTmfBjOeEzoBzKjBp&code_challenge=7hNn-WNlJcTb5VuRZDrh_J1n-G4uY5CYeDUAvFgFH0U&code_challenge_method=S256
+---
+
+--- 2026-12-12T13:10:43.139Z debug
+fetching auth token grant_type=authorization_code&code=cfoac_gA6WAh3-C7BQzs3X-Apejk9LB6J5Ru_e7e-HkljnxyM.GRfAkK0kAms2BYbeu3CoHWiuEQXojx-dlMPL_SWkInY&redirect_uri=http%3A%2F%2Flocalhost%3A8976%2Foauth%2Fcallback&client_id=54d11594-84e4-41aa-b438-e81b8fa78ee7&code_verifier=cldXTnVXOHVRd3BNVVdkRWVNVHIub3ZRQkJ2NkxNSVUtYlFXcGdGelpIMUhzMXVlajhSSmtobjg2NWRrZXR1RTZCOHVGY1lKbnRUeko2dVVSSUx0T0M2MXJtSDBVZTVo
+---
+
+--- 2026-12-12T13:10:43.139Z debug
+Checking if domain has Access enabled: dash.cloudflare.com
+---
+
+--- 2026-12-12T13:10:43.139Z debug
+Access switch not cached for: dash.cloudflare.com
+---
+
+--- 2026-12-12T13:10:44.142Z debug
+Fetching auth token from https://dash.cloudflare.com/oauth2/token
+---
+
+--- 2026-12-12T13:10:48.560Z debug
+Metrics dispatcher: Posting data {"deviceId":"7dfb7c5e-3a4b-4759-9518-14c29e598d96","event":"wrangler command errored","timestamp":1797081048560,"properties":{"amplitude_session_id":1797080983947,"amplitude_event_id":1,"wranglerVersion":"4.83.0","wranglerMajorVersion":4,"wranglerMinorVersion":83,"wranglerPatchVersion":0,"osPlatform":"Mac OS","osVersion":"Darwin Kernel Version 25.2.0: Tue Nov 18 21:09:49 PST 2025; root:xnu-12377.61.12~1/RELEASE_ARM64_T8142","nodeVersion":26,"isFirstUsage":false,"configFileType":"none","isCI":false,"isPagesCI":false,"isWorkersCI":false,"isInteractive":false,"hasAssets":false,"agent":null,"argsUsed":[],"argsCombination":"","sanitizedCommand":"login","sanitizedArgs":{},"durationMs":64717,"errorType":"PermissionError"}}
+---
+
+--- 2026-12-12T13:10:48.562Z log
+
+---
+
+--- 2026-12-12T13:10:48.562Z debug
+Permission error: EPERM: operation not permitted, open '/Users/ejuer/.wrangler/config/default.toml'
+---
+
+--- 2026-12-12T13:10:48.563Z error
+✘ [ERROR] A permission error occurred while accessing the file system.
+
+  
+  Affected path: /Users/ejuer/.wrangler/config/default.toml
+  
+  This is typically caused by:
+    - Insufficient file or directory permissions
+    - Files or directories being locked by another process
+    - Antivirus or security software blocking access
+  
+  Please check the file permissions and try again.
+
+
+---
