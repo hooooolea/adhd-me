@@ -6,3 +6,8 @@ node_modules/
 .wrangler-home/
 .wrangler-logs/
 dist/
+.npm-cache/
+.clerk-home/
+.tools/
+.supabase-home/
+.secrets/
