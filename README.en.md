@@ -138,6 +138,8 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 
 - A standard macOS window with **red / yellow / green** buttons: close, minimize, resize. Window size and position are remembered.
 - **Side tab**: menu **adhd-me → Collapse to side** or `⌘⇧L` collapses the window into a tab. It first picks the left or top edge from the window position; drag it to any edge and it snaps and remembers where it was. The tab has its own Pin button; `⌘⇧P` also toggles whether it stays on top. Click the tab to expand.
+
+<p align="center"><img src="screenshots/side-tab.png" alt="Side tab" width="56"></p>
 - **Mini window**: menu **adhd-me → Mini window** or `⌘⇧M` shrinks it to the bottom-right corner, always on top, showing only the To-Do list. Press again to expand.
 - Closing the window quits the app; click the Dock icon to reopen it.
 - The **Edit** menu is present, so `⌘C / ⌘V / ⌘Z` work in inputs.
@@ -156,10 +158,11 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 │   ├── MenuBarPlanner.swift # desktop shell (Swift + WKWebView)
 │   ├── AppIcon.icns         # app icon
 │   └── build.sh             # packaging script
-├── tests/run.js            # 56 UI tests (jsdom)
+├── tests/run.js            # 62 UI tests (jsdom)
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
 ├── design/                 # icon / social-preview sources
+├── scripts/                 # version sync
 ├── screenshots/            # README images
 ├── README.md               # Chinese
 ├── README.en.md            # English
@@ -185,6 +188,7 @@ The script recompiles Swift, copies the web assets into the app, and ad-hoc sign
 ```bash
 npm install
 npm test
+bash tests/browser-smoke.sh   # needs local Chrome (optional)
 ```
 
 ### Publish to GitHub Pages
@@ -197,7 +201,14 @@ git commit -m "update"
 git push
 ```
 
-Pages rebuilds automatically in about a minute. `styles.css` and `app.js` are referenced with a version query (`?v=N`); bump `N` after changes, and bump `CACHE` plus the `CORE` URLs in `sw.js`, otherwise an installed PWA may keep serving the old cache.
+Pages rebuilds automatically in about a minute. After changing styles or scripts, run:
+
+```bash
+bash scripts/bump-version.sh        # auto +1
+bash scripts/bump-version.sh 46     # or pick a version
+```
+
+It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI runs `--check` to catch drift.
 
 ## Data & backup
 

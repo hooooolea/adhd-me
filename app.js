@@ -6,6 +6,7 @@
      ========================================================= */
 
   var STORE_KEY = 'adhdme.v1';
+  var MAX_TEXTURE_BYTES = 1.5 * 1024 * 1024;
 
   var WEEKDAYS = {
     zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
@@ -146,6 +147,8 @@
       alertNoTemplate: '还没有模板。先在某一天把想固定下来的内容「存为模板」。',
       alertNoContent: '今天还没有内容，先记点东西再存模板吧。',
       alertStorageFull: '浏览器本地存储已满，保存失败。可以换一张更小的纸纹图片，或清理一些旧记录。',
+      alertTextureTooLarge: '纸纹图片太大了（上限 1.5 MB），请换一张更小的图片。',
+      alertTextureType: '请选择图片文件（PNG / JPG / WebP / GIF）。',
       alertExportFail: '导出失败：',
       alertInvalidBackup: '不是有效的备份文件',
       confirmImport: '导入会覆盖当前所有记录和设置，确定吗？',
@@ -293,6 +296,8 @@
       alertNoTemplate: 'No template yet. Save a day as a template first.',
       alertNoContent: 'Today is empty — write something first.',
       alertStorageFull: 'Browser storage is full. Save failed. Try a smaller texture image or remove some old entries.',
+      alertTextureTooLarge: 'That texture image is too large (1.5 MB limit). Please choose a smaller one.',
+      alertTextureType: 'Please choose an image file (PNG / JPG / WebP / GIF).',
       alertExportFail: 'Export failed: ',
       alertInvalidBackup: 'Not a valid backup file',
       confirmImport: 'Importing will overwrite all current data. Continue?',
@@ -466,6 +471,8 @@
     }).filter(function (x) { return x.to; });
     out.motivation = str(raw.motivation, 10000);
     out.happiness = str(raw.happiness, 10000);
+    var skipped = arr(raw.skippedRecurring).filter(function (x) { return typeof x === 'string'; }).map(function (x) { return x.slice(0, 200); }).filter(Boolean);
+    out.skippedRecurring = skipped.filter(function (x, i) { return skipped.indexOf(x) === i; });
     return out;
   }
 
@@ -584,7 +591,8 @@
       todos: [],
       motivation: '',
       happiness: '',
-      deferredLog: []
+      deferredLog: [],
+      skippedRecurring: []
     };
   }
 
@@ -613,6 +621,7 @@
       (day.goals && day.goals.length) ||
       (day.todos && day.todos.length) ||
       (day.deferredLog && day.deferredLog.length) ||
+      (day.skippedRecurring && day.skippedRecurring.length) ||
       (day.motivation && day.motivation.trim()) ||
       (day.happiness && day.happiness.trim())
     );
@@ -1166,6 +1175,9 @@
   function undoDelete() {
     if (!lastUndo) return;
     var d = getDay(lastUndo.date, true);
+    if (lastUndo.bucket === 'todos' && d.skippedRecurring) {
+      d.skippedRecurring = d.skippedRecurring.filter(function (x) { return x !== lastUndo.item.text; });
+    }
     var list = d[lastUndo.bucket] || (d[lastUndo.bucket] = []);
     var exists = list.some(function (x) { return x.id === lastUndo.item.id; });
     if (!exists) {
@@ -1198,6 +1210,7 @@
     if (!lines.length) return;
     var day = getDay(dateStr, true);
     lines.forEach(function (text) {
+      if (day.skippedRecurring && day.skippedRecurring.indexOf(text) >= 0) return;
       if (!day.todos.some(function (td) { return td.text === text; })) {
         day.todos.push({ id: uid(), text: text, done: false });
       }
@@ -1415,7 +1428,13 @@
         if (bucketList[bi].id === id) { bucketIndex = bi; break; }
       }
       if (bucketIndex < 0) return;
-      lastUndo = { date: current, bucket: bucket, index: bucketIndex, item: JSON.parse(JSON.stringify(bucketList[bucketIndex])) };
+      var deletedItem = bucketList[bucketIndex];
+      var recurringTexts = String(store.settings.recurringTodos || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (bucket === 'todos' && recurringTexts.indexOf(deletedItem.text) >= 0) {
+        day.skippedRecurring = day.skippedRecurring || [];
+        if (day.skippedRecurring.indexOf(deletedItem.text) < 0) day.skippedRecurring.push(deletedItem.text);
+      }
+      lastUndo = { date: current, bucket: bucket, index: bucketIndex, item: JSON.parse(JSON.stringify(deletedItem)) };
       day.time = day.time.filter(function (x) { return x.id !== id; });
       day.goals = day.goals.filter(function (x) { return x.id !== id; });
       day.todos = day.todos.filter(function (x) { return x.id !== id; });
@@ -1760,10 +1779,23 @@
     if (el.id === 'opt-texture') {
       var file = el.files && el.files[0];
       if (!file) return;
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        alert(t('alertTextureType'));
+        el.value = '';
+        return;
+      }
+      if (file.size > MAX_TEXTURE_BYTES) {
+        alert(t('alertTextureTooLarge'));
+        el.value = '';
+        return;
+      }
       var reader = new FileReader();
       reader.onload = function () {
+        var prev = store.settings.texture;
         store.settings.texture = reader.result;
         if (save()) renderTheme();
+        else { store.settings.texture = prev; renderTheme(); }
+        el.value = '';
       };
       reader.readAsDataURL(file);
     }
@@ -1784,6 +1816,13 @@
   }, true);
 
   document.addEventListener('keydown', function (e) {
+    var fileLabel = e.target && e.target.closest ? e.target.closest('.file-btn') : null;
+    if (fileLabel && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      var fileInput = fileLabel.querySelector('input[type="file"]');
+      if (fileInput) fileInput.click();
+      return;
+    }
     if (document.body.classList.contains('tab') && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       postShell('expand');

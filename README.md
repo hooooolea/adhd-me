@@ -139,6 +139,8 @@ open "mac/adhd-me.app"
 - 标准 macOS 窗口，带**红 / 黄 / 绿**三个按钮：可关闭、最小化、缩放；窗口大小和位置会记住。
 - **迷你窗口**：菜单「迷你窗口」或 `⌘⇧M`，缩到屏幕右下角、置顶，只显示 To-Do；再按一次展开。
 - **侧边标签**：菜单「收起到侧边」或 `⌘⇧L` 收起成贴边小标签；首次自动选左边/上边，可拖到任意边，松手吸附并记住位置；标签里可「置顶」，`⌘⇧P` 同效。
+
+<p align="center"><img src="screenshots/side-tab.png" alt="侧边标签" width="56"></p>
 - 关闭窗口即退出 App；点 Dock 图标可重新打开。
 - 带「编辑」菜单，输入框里 `⌘C / ⌘V / ⌘Z` 正常可用。
 - 网页文件会被一起打包进 App，App 可以拖进「应用程序」；不依赖仓库路径，也不会触发 macOS 对桌面文件的隐私拦截。
@@ -156,10 +158,11 @@ open "mac/adhd-me.app"
 │   ├── MenuBarPlanner.swift # 桌面外壳（Swift + WKWebView）
 │   ├── AppIcon.icns         # 应用图标
 │   └── build.sh             # 打包脚本
-├── tests/run.js            # 56 项 UI 测试（jsdom）
+├── tests/run.js            # 62 项 UI 测试（jsdom）
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
 ├── design/                 # 图标 / 社交预览源文件
+├── scripts/                 # 版本同步
 ├── screenshots/            # README 截图
 ├── README.md
 └── .gitignore              # 忽略打包出来的 .app 等
@@ -184,6 +187,7 @@ bash mac/build.sh
 ```bash
 npm install
 npm test
+bash tests/browser-smoke.sh   # 需要本机 Chrome（可选）
 ```
 
 ### 发布到 GitHub Pages
@@ -196,7 +200,14 @@ git commit -m "update"
 git push
 ```
 
-Pages 通常 1 分钟内自动构建。页面里给 `styles.css` / `app.js` 带了版本号（`?v=N`）；改样式或脚本后把 `N` 加一，同时把 `sw.js` 里的 `CACHE` 和 `CORE` 版本一起加一，否则已安装的 PWA 可能一直用旧缓存。
+Pages 通常 1 分钟内自动构建。改完样式或脚本后运行：
+
+```bash
+bash scripts/bump-version.sh        # 自动 +1
+bash scripts/bump-version.sh 46     # 或指定版本
+```
+
+脚本会同步 `index.html` 的 `?v=N` 和 `sw.js` 的 `CACHE` / `CORE`；CI 会用 `--check` 检查两边一致。
 
 ## 数据与备份
 

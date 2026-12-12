@@ -12,15 +12,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=45">
+<link rel="stylesheet" href="styles.css?v=46">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-word" aria-label="adhd-me"><span>a</span><span>d</span><span>h</span><span>d</span><span>-</span><span>m</span><span>e</span></div>
 </div>
 
-<div class="side-tab" id="side-tab" role="button" tabindex="0" data-i18n-title="tabHint" aria-label="adhd-me">
-  <span class="tab-word">adhd-me</span>
+<div class="side-tab" id="side-tab">
+  <button class="tab-word" id="tab-expand" type="button" data-i18n-title="tabHint" aria-label="adhd-me">adhd-me</button>
   <button class="tab-pin" id="tab-pin" type="button" data-i18n="pinTop" data-i18n-title="pinTop" aria-pressed="false" title="置顶">置顶</button>
 </div>
 
@@ -262,8 +262,8 @@
         <button class="ghost-btn small" id="data-export" data-i18n="exportAll">导出全部（.json）</button>
         <button class="ghost-btn small" id="day-export" data-i18n="exportDay">导出当天（.md）</button>
         <button class="ghost-btn small" id="btn-print" data-i18n="printPdf">打印 / 保存为 PDF</button>
-        <label class="ghost-btn small file-btn"><span data-i18n="importBackup">导入备份</span><input type="file" id="data-import" accept="application/json,.json"></label>
-        <label class="ghost-btn small file-btn"><span data-i18n="mergeImport">合并导入</span><input type="file" id="data-merge-import" accept="application/json,.json"></label>
+        <label class="ghost-btn small file-btn" tabindex="0" role="button"><span data-i18n="importBackup">导入备份</span><input type="file" id="data-import" accept="application/json,.json"></label>
+        <label class="ghost-btn small file-btn" tabindex="0" role="button"><span data-i18n="mergeImport">合并导入</span><input type="file" id="data-merge-import" accept="application/json,.json"></label>
       </div>
       <p class="hint" data-i18n="backupHint">数据只在本机；建议偶尔导出一次备份。</p>
     </div>
@@ -274,6 +274,6 @@
   </div>
 </div>
 
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 </body>
 </html>

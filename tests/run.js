@@ -251,5 +251,33 @@ try {
 ok(!brokenThrew, '坏数据不抛异常');
 ok(!!brokenDom && !!brokenDom.window.document.querySelector('#body-time'), '坏数据仍能渲染');
 
+
+console.log('18. 递归待办与纸纹限制');
+function qAll(dom, sel) { return Array.prototype.slice.call(dom.window.document.querySelectorAll(sel)); }
+const recDom = freshDom({ days: {}, settings: { lang: 'zh', recurringTodos: '拉伸' } });
+const recInput = recDom.window.document.querySelector('.td-text');
+ok(!!recInput && recInput.value === '拉伸', '递归待办自动加入');
+if (recInput) {
+  const recDel = recInput.closest('.todo-item').querySelector('.del');
+  recDel.dispatchEvent(new recDom.window.MouseEvent('click', { bubbles: true }));
+}
+ok(!qAll(recDom, '.td-text').some(function (i) { return i.value === '拉伸'; }), '删除后当前页不再出现');
+const recSaved = JSON.parse(recDom.window.localStorage.getItem('adhdme.v1') || '{}');
+ok(!!(recSaved.days && recSaved.days[freshToday] && recSaved.days[freshToday].skippedRecurring &&
+  recSaved.days[freshToday].skippedRecurring.indexOf('拉伸') >= 0), '记录当天跳过');
+const recReload = freshDom(recSaved);
+ok(!qAll(recReload, '.td-text').some(function (i) { return i.value === '拉伸'; }), '重载后不会自动回来');
+
+const texDom = freshDom({ days: {}, settings: { lang: 'zh' } });
+const texAlerts = [];
+texDom.window.alert = function (m) { texAlerts.push(String(m)); };
+const texInput = texDom.window.document.getElementById('opt-texture');
+const bigFile = new texDom.window.File([new texDom.window.Uint8Array(10)], 'big.png', { type: 'image/png' });
+Object.defineProperty(bigFile, 'size', { value: 2 * 1024 * 1024 });
+Object.defineProperty(texInput, 'files', { value: [bigFile], configurable: true });
+texInput.dispatchEvent(new texDom.window.Event('change', { bubbles: true }));
+ok(texAlerts.some(function (m) { return m.indexOf('1.5') >= 0; }), '超限纹理有提示');
+ok(!String(texDom.window.document.getElementById('paper-texture').style.backgroundImage).includes('data:image'), '超限纹理未应用');
+
 console.log('\n结果: ' + pass + ' 通过, ' + fail + ' 失败');
 process.exit(fail ? 1 : 0);

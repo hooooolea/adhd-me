@@ -4,7 +4,8 @@
   "private": true,
   "description": "One-page-a-day notebook planner",
   "scripts": {
-    "test": "node tests/run.js"
+    "test": "node tests/run.js",
+    "test:browser": "bash tests/browser-smoke.sh"
   },
   "devDependencies": {
     "jsdom": "^29.1.1"

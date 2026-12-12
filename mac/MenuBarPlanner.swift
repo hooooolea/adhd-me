@@ -314,6 +314,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     // MARK: 窗口
 
+    private func screenContainingMouse() -> NSScreen? {
+        let p = NSEvent.mouseLocation
+        return NSScreen.screens.first { $0.frame.contains(p) } ?? NSScreen.main
+    }
+
+    private func screenContaining(_ rect: NSRect) -> NSScreen? {
+        NSScreen.screens.first { $0.visibleFrame.intersects(rect) } ?? NSScreen.main
+    }
+
     private func buildWindow() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
@@ -357,12 +366,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
         if let saved = UserDefaults.standard.string(forKey: frameKey) {
             let rect = NSRectFromString(saved)
-            if rect.width >= 1101, rect.height >= 500 {
+            if rect.width >= 340, rect.height >= 420 {
+                let restoredScreen = screenContaining(rect)
+                let visible = restoredScreen?.visibleFrame ?? screenFrame
                 var f = rect
-                f.size.width = min(rect.width, screenFrame.width - 20)
-                f.size.height = min(rect.height, screenFrame.height - 20)
-                f.origin.x = max(screenFrame.minX, min(f.origin.x, screenFrame.maxX - f.size.width))
-                f.origin.y = max(screenFrame.minY, min(f.origin.y, screenFrame.maxY - f.size.height))
+                f.size.width = min(rect.width, visible.width - 20)
+                f.size.height = min(rect.height, visible.height - 20)
+                f.origin.x = max(visible.minX, min(f.origin.x, visible.maxX - f.size.width))
+                f.origin.y = max(visible.minY, min(f.origin.y, visible.maxY - f.size.height))
                 win.setFrame(f, display: false)
             } else {
                 win.center()
@@ -380,7 +391,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         snapTimer?.invalidate()
         snapTimer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: false) { [weak self] _ in
             guard let self, self.tabMode, let window = self.window else { return }
-            let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+            let screen = self.screenContainingMouse()
+            let vf = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
             self.applyTabEdge(self.edgeForMouse(NSEvent.mouseLocation, in: vf), to: window, in: vf, animated: true)
         }
     }
@@ -396,14 +408,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     @objc private func exportPDF() {
         guard let web = webView else { return }
-        web.createPDF(configuration: WKPDFConfiguration()) { result in
-            DispatchQueue.main.async {
-                guard case .success(let data) = result else { return }
-                let panel = NSSavePanel()
-                panel.nameFieldStringValue = "adhd-me.pdf"
-                panel.allowedContentTypes = [.pdf]
-                if panel.runModal() == .OK, let url = panel.url {
-                    try? data.write(to: url)
+        web.evaluateJavaScript("document.body.classList.add('print-mode')") { _, _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                web.evaluateJavaScript("document.documentElement.scrollHeight") { value, _ in
+                    let height = (value as? NSNumber)?.doubleValue ?? Double(web.bounds.height)
+                    let config = WKPDFConfiguration()
+                    config.rect = CGRect(x: 0, y: 0, width: web.bounds.width, height: max(web.bounds.height, CGFloat(height)))
+                    web.createPDF(configuration: config) { result in
+                        web.evaluateJavaScript("document.body.classList.remove('print-mode')")
+                        DispatchQueue.main.async {
+                            guard case .success(let data) = result else { return }
+                            let panel = NSSavePanel()
+                            panel.nameFieldStringValue = "adhd-me.pdf"
+                            panel.allowedContentTypes = [.pdf]
+                            if panel.runModal() == .OK, let url = panel.url {
+                                try? data.write(to: url)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -561,7 +583,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         window.isMovableByWindowBackground = false
         (web as? DraggableWebView)?.allowsWindowDrag = false
         dragHandle?.isHidden = false
-        let vf = (window.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let screen = screenContaining(window.frame)
+        let vf = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let edge = tabEdge.isEmpty ? autoTabEdge(for: window.frame, in: vf) : tabEdge
         applyTabEdge(edge, to: window, in: vf, animated: true)
         window.orderFrontRegardless()
