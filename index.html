@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="styles.css?v=50">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -190,7 +190,7 @@
       <p data-i18n="help1">按 N 或点右下角 ＋ 快速记一笔；Esc 关闭弹层。</p>
       <p data-i18n="help2">条目右侧 → 单独迁移；To-Do 标题右侧「迁移」批量迁移未完成的事。</p>
       <p data-i18n="help3">设置里：正文字体控制输入框，标题字体只控制分区标题。</p>
-      <p data-i18n="help4">数据只在本机；建议偶尔在设置里导出 .json 备份。</p>
+      <p data-i18n="help4">未登录时数据只在本机；登录后会同步到云端，也建议偶尔导出 .json 备份。</p>
       <p data-i18n="help5">侧栏底部或设置里可以切换 中文 / English。</p>
     </div>
     <div class="modal-actions">
@@ -241,8 +241,11 @@
     <div class="setting-block">
       <div class="setting-label" data-i18n="texture">纸纹图片叠加（可选）</div>
       <div class="row">
-        <input type="file" id="opt-texture" accept="image/*">
-        <button class="ghost-btn" id="opt-texture-clear" data-i18n="clear">清除</button>
+        <label class="ghost-btn small file-btn" tabindex="0" role="button">
+          <span data-i18n="chooseTexture">选择图片</span>
+          <input type="file" id="opt-texture" accept="image/*">
+        </label>
+        <button class="ghost-btn small" id="opt-texture-clear" data-i18n="clear">清除</button>
       </div>
       <p class="hint" data-i18n="textureHint">默认的代码纸纹已经够用；想要真实扫描纸感时再上传一张无缝纹理。</p>
     </div>
@@ -287,7 +290,8 @@
 
 <div class="auth-screen hidden" id="auth-screen">
   <div class="auth-card">
-    <h2 data-i18n="authTitle">登录 adhd-me</h2>
+    <div class="auth-brand" aria-hidden="true">adhd-me</div>
+    <h2 data-i18n="authTitle">登录</h2>
     <p class="auth-sub" data-i18n="authSub">用邮箱登录，数据会在设备之间同步；也可以先离线使用。</p>
     <form id="auth-form">
       <label class="field"><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" autocomplete="email" inputmode="email" required></label>
@@ -304,6 +308,6 @@
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=49"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>

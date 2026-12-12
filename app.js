@@ -41,7 +41,7 @@
       help1: '按 N 或点右下角 ＋ 快速记一笔；Esc 关闭弹层。',
       help2: '条目右侧 → 单独迁移；To-Do 标题右侧「迁移」批量迁移未完成的事。',
       help3: '设置里：正文字体控制输入框，标题字体只控制分区标题。',
-      help4: '数据只在本机；建议偶尔在设置里导出 .json 备份。',
+      help4: '未登录时数据只在本机；登录后会同步到云端，也建议偶尔导出 .json 备份。',
       help5: '侧栏底部或设置里可以切换 中文 / English。',
       noArchive: '还没有存档',
       searchPlaceholder: '搜索记录…',
@@ -83,6 +83,7 @@
       headingFont: '标题字体（分区标题）',
       grain: '纸纹颗粒（代码生成，无图片）',
       texture: '纸纹图片叠加（可选）',
+      chooseTexture: '选择图片',
       clear: '清除',
       textureHint: '默认的代码纸纹已经够用；想要真实扫描纸感时再上传一张无缝纹理。',
       dailyTemplate: '每日模板',
@@ -150,7 +151,7 @@
       alertTextureTooLarge: '纸纹图片太大了（上限 1.5 MB），请换一张更小的图片。',
       alertTextureType: '请选择图片文件（PNG / JPG / WebP / GIF）。',
       account: '账号',
-      authTitle: '登录 adhd-me',
+      authTitle: '登录',
       authSub: '用邮箱和密码登录，数据会在设备之间同步；注册后需点一次邮件确认。也可以先离线使用。',
       authEmail: '邮箱',
       authPassword: '密码',
@@ -256,6 +257,7 @@
       headingFont: 'Heading font (sections)',
       grain: 'Paper grain (generated, no image)',
       texture: 'Paper texture overlay (optional)',
+      chooseTexture: 'Choose image',
       clear: 'Clear',
       textureHint: 'The generated grain is enough; upload a seamless texture for a scanned-paper look.',
       dailyTemplate: 'Daily template',
@@ -323,7 +325,7 @@
       alertTextureTooLarge: 'That texture image is too large (1.5 MB limit). Please choose a smaller one.',
       alertTextureType: 'Please choose an image file (PNG / JPG / WebP / GIF).',
       account: 'Account',
-      authTitle: 'Sign in to adhd-me',
+      authTitle: 'Sign in',
       authSub: 'Sign in with email and password to sync across devices. After signing up, confirm once via email. You can also use it offline first.',
       authEmail: 'Email',
       authPassword: 'Password',
@@ -1023,6 +1025,7 @@
     if (langBtn) langBtn.textContent = L() === 'en' ? '中' : 'EN';
     renderCalWeek();
     renderAll();
+    renderAccount();
   }
 
   /* =========================================================

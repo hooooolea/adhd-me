@@ -227,6 +227,8 @@ It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI r
 
 ## Account & sync
 
+<p align="center"><img src="screenshots/auth.png" alt="Sign-in screen" width="420"> <img src="screenshots/auth-mobile.png" alt="Mobile sign-in" width="150"></p>
+
 - Settings → Account: sign up / sign in with email and password; confirm the email once.
 - After sign-in, data syncs to Supabase (one JSON row per user, isolated by RLS); use the same email on another device.
 - Signed out or offline, data stays local and uploads after sign-in.

@@ -226,6 +226,8 @@ bash scripts/bump-version.sh 46     # 或指定版本
 
 ## 账号与同步
 
+<p align="center"><img src="screenshots/auth.png" alt="登录页" width="420"> <img src="screenshots/auth-mobile.png" alt="手机登录" width="150"></p>
+
 - 设置 → 账号：邮箱 + 密码注册/登录；注册后点一次邮件确认。
 - 登录后数据同步到 Supabase（每个用户一行 JSON，RLS 隔离）；换设备登录同一邮箱即可。
 - 未登录/离线时继续写本机，联网登录后补传。
