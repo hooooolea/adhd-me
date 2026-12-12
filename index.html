@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="styles.css?v=49">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -205,6 +205,16 @@
     <h3 data-i18n="settingsTitle">外观与设置</h3>
 
     <div class="setting-block">
+      <div class="setting-label" data-i18n="account">账号</div>
+      <p class="hint" id="account-email" data-i18n="authNotSignedIn">未登录（数据只在本机）</p>
+      <p class="hint" id="account-status"></p>
+      <div class="row wrap">
+        <button class="ghost-btn small account-action hidden" id="account-login" data-i18n="authLoginToSync">登录以同步</button>
+        <button class="ghost-btn small account-action hidden" id="auth-signout" data-i18n="authSignout">退出登录</button>
+      </div>
+    </div>
+
+    <div class="setting-block">
       <div class="setting-label" data-i18n="language">语言</div>
       <div class="font-options" id="lang-options"></div>
     </div>
@@ -274,6 +284,26 @@
   </div>
 </div>
 
-<script src="app.js?v=47"></script>
+
+<div class="auth-screen hidden" id="auth-screen">
+  <div class="auth-card">
+    <h2 data-i18n="authTitle">登录 adhd-me</h2>
+    <p class="auth-sub" data-i18n="authSub">用邮箱登录，数据会在设备之间同步；也可以先离线使用。</p>
+    <form id="auth-form">
+      <label class="field"><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" autocomplete="email" inputmode="email" required></label>
+      <label class="field"><span data-i18n="authPassword">密码</span><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required></label>
+      <div class="auth-actions">
+        <button class="primary-btn" id="auth-signin" type="submit" data-i18n="authSignin">登录</button>
+        <button class="ghost-btn" id="auth-signup" type="button" data-i18n="authSignup">注册</button>
+      </div>
+      <p class="auth-msg" id="auth-msg"></p>
+    </form>
+    <button class="link-btn" id="auth-offline" type="button" data-i18n="authOffline">先离线使用</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="app.js?v=49"></script>
 </body>
 </html>

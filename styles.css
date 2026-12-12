@@ -1296,3 +1296,50 @@ body.print-mode .note {
 body.print-mode .note { height: auto !important; min-height: 0 !important; }
 body.print-mode .date-line,
 body.print-mode .sec-head h3 { color: #000 !important; }
+
+
+/* ---------------- 登录 / 账号 ---------------- */
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  overflow: auto;
+  background:
+    radial-gradient(46% 36% at 14% 18%, rgba(255, 172, 120, 0.30), transparent 66%),
+    radial-gradient(40% 34% at 86% 16%, rgba(140, 190, 255, 0.26), transparent 66%),
+    radial-gradient(44% 40% at 82% 87%, rgba(255, 140, 180, 0.26), transparent 66%),
+    #fbf7ea;
+}
+.auth-screen.hidden { display: none; }
+.auth-card {
+  width: min(380px, 92vw);
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px 24px 20px;
+  box-shadow: var(--shadow);
+}
+.auth-card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.02em; }
+.auth-sub { margin: 0 0 16px; color: var(--ink-faint); font-size: 12.5px; line-height: 1.6; }
+.auth-actions { display: flex; gap: 10px; margin-top: 14px; }
+.auth-actions .primary-btn { flex: 1; }
+.auth-actions .ghost-btn { flex: 0 0 auto; }
+.auth-msg { min-height: 18px; margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); white-space: pre-wrap; }
+.auth-msg.error { color: #a3342a; }
+.link-btn {
+  display: block;
+  margin: 14px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-faint);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.account-action.hidden { display: none; }

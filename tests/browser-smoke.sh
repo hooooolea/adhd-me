@@ -25,7 +25,7 @@ day = {"date": today, "time": [], "goals": [], "todos": todos,
 store = {"days": {today: day}, "settings": {"lang": "en", "paper": "grid", "font": "serif", "titleFont": "",
          "grain": True, "autoTemplate": False, "texture": "", "recurringTodos": ""},
          "templates": [], "activeTemplateId": None, "template": None, "lastExport": today}
-seed = '<script>try{localStorage.setItem("adhdme.v1",JSON.stringify(%s));}catch(e){}</script>' % json.dumps(store)
+seed = '<script>try{localStorage.setItem("adhdme.v1",JSON.stringify(%s));localStorage.setItem("adhdme.noauth","1");}catch(e){}</script>' % json.dumps(store)
 html = html.replace('<head>', '<head><base href="file://' + root + '/">', 1)
 html = html.replace('<script src="app.js?v=', seed + '\n<script src="app.js?v=', 1)
 tmp.joinpath('print.html').write_text(html, encoding='utf-8')
@@ -34,7 +34,7 @@ store2 = {"days": {today: {"date": today, "time": [], "goals": [], "todos": [{"i
           "motivation": "", "happiness": "", "deferredLog": [], "skippedRecurring": []}},
           "settings": {"lang": "zh", "paper": "grid", "font": "hand", "titleFont": "", "grain": True,
           "autoTemplate": False, "texture": "", "recurringTodos": ""}, "templates": [], "activeTemplateId": None, "template": None, "lastExport": today}
-seed2 = '<script>try{localStorage.setItem("adhdme.v1",JSON.stringify(%s));}catch(e){}</script>' % json.dumps(store2)
+seed2 = '<script>try{localStorage.setItem("adhdme.v1",JSON.stringify(%s));localStorage.setItem("adhdme.noauth","1");}catch(e){}</script>' % json.dumps(store2)
 check = '''<script>
 window.addEventListener('load', function(){
   var overflow = document.documentElement.scrollWidth > window.innerWidth + 1;

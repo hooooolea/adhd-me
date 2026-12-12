@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — 2026-12-12
+
+- 账号：Supabase Auth 邮箱 + 密码注册/登录、邮件确认、退出登录
+- 数据：`public.planner`（user_id / data jsonb / updated_at），RLS 按用户隔离
+- 云同步：本地优先；登录后拉取/上传；离线保存、联网补传；整份 JSON 后写覆盖
+- 设置里显示账号、同步状态，可登录/退出/离线使用
+- 部署：Cloudflare Pages <https://adhd-me.pages.dev/>；Mac App 打包包含登录资源
+- 新增 `config.js`（公开 anon key）、`vendor/supabase.js`、`supabase/migrations/`
+- 66 项 jsdom + Chrome smoke 通过
+
 ## 1.0.3 — 2026-12-12
 
 - 递归待办：当天删除后不再在下次打开时自动回来（按天记录跳过）

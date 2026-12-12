@@ -3,7 +3,7 @@
 [中文](README.md) · **[English](README.en.md)**
 
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
-[![Online](https://img.shields.io/badge/online-GitHub%20Pages-2ea44f?style=flat-square)](https://hooooolea.github.io/adhd-me/)
+[![Online](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://adhd-me.pages.dev/)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-desktop-app)
 
 A day-per-page, notebook-style planner with five sections — **Time / Goals / Motivation / To-Do / Happiness** — plus a date archive and appearance settings. Everything stays on your own device.
@@ -16,7 +16,7 @@ A day-per-page, notebook-style planner with five sections — **Time / Goals / M
 
 ### Online
 
-<https://hooooolea.github.io/adhd-me/>
+<https://adhd-me.pages.dev/>
 
 ### Local
 
@@ -34,13 +34,13 @@ You can also open `index.html` directly in Chrome. If data does not persist afte
 
 ### Add to the iPhone / iPad Home Screen (recommended)
 
-1. Open <https://hooooolea.github.io/adhd-me/> in **Safari**
+1. Open <https://adhd-me.pages.dev/> in **Safari**
 2. Tap the Share button → **Add to Home Screen**
 3. Open it from the Home Screen — it runs standalone without Safari chrome
 
 - The first open needs a connection; after the service worker caches the app, it works offline.
-- Data stays in Safari/PWA storage on that iPhone only; it is separate from your Mac and browser.
-- Before switching devices: Settings → **Export all (.json)** → save to Files; import it on the new device.
+- Data starts in Safari/PWA storage on that iPhone; sign in with email in Settings to sync it to Supabase across devices.
+- To switch devices: sign in with the same email, or **Export all (.json)** / import.
 - Fonts: iOS does not have the macOS Kaiti/Hannotate system fonts. Pick the bundled **Brush** font for a consistent look; other choices may fall back.
 - Safari may zoom the page when focusing an input whose font size is below 16px.
 
@@ -77,6 +77,7 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 - **Daily template** — save a day as a template, then apply it to a blank day in one click. You can also enable "apply automatically when opening a blank day".
 - **Date archive** — days with entries have a dot in the left calendar; click one to go back to that day. A recent-days list sits below it.
 - **Language** — switch between Chinese and English in Settings; buttons, hints and dialogs follow.
+- **Account & sync** — sign up / sign in with email and password to sync to Supabase; offline use still works without signing in.
 - **Launch animation** — the adhd-me wordmark rises letter by letter on a soft watercolor wash before the planner fades in.
 
 ### Appearance
@@ -116,6 +117,11 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 - On another day, click **Apply to today**, or enable **Apply automatically when opening a blank day**.
 
 ### Backup
+
+- Settings → Account: sign up / sign in with email and password; confirm the email once after signing up.
+- After sign-in, the current data syncs to Supabase; use the same email on another device.
+- If signed out or offline, data stays local and uploads after you sign in.
+- Editing on multiple devices at once is whole-document last-write-wins for now.
 
 - Settings → Data backup:
   - **Export all (.json)** — a full backup for moving or reinstalling.
@@ -191,6 +197,15 @@ npm test
 bash tests/browser-smoke.sh   # needs local Chrome (optional)
 ```
 
+### Publish to Cloudflare Pages
+
+```bash
+bash scripts/build-web.sh
+wrangler pages deploy dist --project-name adhd-me --branch main
+```
+
+Live at <https://adhd-me.pages.dev/>. Add `plan.ejuerz.com` under the Pages project → Custom domains.
+
 ### Publish to GitHub Pages
 
 Pages is enabled for this repository (`main` branch, root). To update:
@@ -209,6 +224,14 @@ bash scripts/bump-version.sh 46     # or pick a version
 ```
 
 It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI runs `--check` to catch drift.
+
+## Account & sync
+
+- Settings → Account: sign up / sign in with email and password; confirm the email once.
+- After sign-in, data syncs to Supabase (one JSON row per user, isolated by RLS); use the same email on another device.
+- Signed out or offline, data stays local and uploads after sign-in.
+- Multi-device edits are whole-document last-write-wins; per-item merging is planned.
+- Cloud config lives in `config.js` (public anon key); schema in `supabase/migrations/`.
 
 ## Data & backup
 

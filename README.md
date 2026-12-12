@@ -3,7 +3,7 @@
 **[中文](README.md)** · [English](README.en.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
-[![在线版](https://img.shields.io/badge/online-GitHub%20Pages-2ea44f?style=flat-square)](https://hooooolea.github.io/adhd-me/)
+[![在线版](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://adhd-me.pages.dev/)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-桌面版)
 
 一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。数据只存在你自己的设备里。
@@ -16,7 +16,7 @@
 
 ### 在线访问（手机 / 电脑）
 
-<https://hooooolea.github.io/adhd-me/>
+<https://adhd-me.pages.dev/>
 
 ### 本地运行
 
@@ -34,13 +34,13 @@ python3 -m http.server 8000
 
 ### 装到 iPhone / iPad 主屏（推荐）
 
-1. 用 **Safari** 打开 <https://hooooolea.github.io/adhd-me/>
+1. 用 **Safari** 打开 <https://adhd-me.pages.dev/>
 2. 点底部分享按钮 → **添加到主屏幕**
 3. 之后从主屏幕打开，独立全屏运行，不显示 Safari 地址栏
 
 - 首次打开需要联网；Service Worker 缓存后，断网也能继续用。
-- 数据只存在这台 iPhone 的 Safari/PWA 本地，和电脑、Mac App 都不互通。
-- 换机或重装前：设置 → **导出全部（.json）** → 存到「文件」；新设备用「导入备份」。
+- 数据默认保存在这台 iPhone 本地；在设置里用邮箱注册/登录后会同步到 Supabase，和电脑、Mac App 互通。
+- 换机：新设备登录同一邮箱即可；也可以 **导出全部（.json）** / 导入备份。
 - 字体：iOS 没有 Mac 的楷体/手札等系统字体，需要跨平台一致时请选内置的 **毛笔**；其他字体可能回退。
 - 手机上点输入框时 Safari 可能自动放大页面（字号小于 16px 的常见行为）。
 
@@ -77,6 +77,7 @@ open "mac/adhd-me.app"
 - **每日模板**：把某一天「存为模板」，之后在空白日一键套用；可开启「打开空白的一天时自动套用」。
 - **日期存档**：左侧月历上带圆点的日子表示有记录，点一下回到那天；下方还有最近存档列表。
 - **语言**：设置里可切换 **中文 / English**，按钮、提示、弹层文案都会跟着变。
+- **账号与云同步**：邮箱 + 密码注册/登录后，数据同步到 Supabase；不登录也能离线使用。
 - **启动动画**：米色水彩底上，adhd-me 逐字浮现，再淡出进入当天。
 
 ### 外观
@@ -116,6 +117,11 @@ open "mac/adhd-me.app"
 - 在别的日子「套用到当前页」，或勾选「打开空白的一天时自动套用」。
 
 ### 数据备份
+
+- 设置 → 账号：邮箱 + 密码注册/登录；注册后点一次邮件确认。
+- 登录后当前数据会同步到 Supabase；换设备登录同一邮箱即可。
+- 未登录/离线时仍写本机，联网登录后补传。
+- 同一账号多设备同时修改，目前是整份数据后写覆盖。
 
 - 设置 → 数据备份：
   - **导出全部（.json）**：完整备份，换设备/重装时用。
@@ -190,9 +196,18 @@ npm test
 bash tests/browser-smoke.sh   # 需要本机 Chrome（可选）
 ```
 
+### 发布到 Cloudflare Pages
+
+```bash
+bash scripts/build-web.sh
+wrangler pages deploy dist --project-name adhd-me --branch main
+```
+
+线上：<https://adhd-me.pages.dev/>。自定义域名 `plan.ejuerz.com` 在 Pages 项目 → Custom domains 添加。
+
 ### 发布到 GitHub Pages
 
-仓库已开启 Pages（`main` 分支根目录）。更新流程：
+仓库也开启了 GitHub Pages（`main` 分支根目录）。更新流程：
 
 ```bash
 git add -A
@@ -209,17 +224,28 @@ bash scripts/bump-version.sh 46     # 或指定版本
 
 脚本会同步 `index.html` 的 `?v=N` 和 `sw.js` 的 `CACHE` / `CORE`；CI 会用 `--check` 检查两边一致。
 
+## 账号与同步
+
+- 设置 → 账号：邮箱 + 密码注册/登录；注册后点一次邮件确认。
+- 登录后数据同步到 Supabase（每个用户一行 JSON，RLS 隔离）；换设备登录同一邮箱即可。
+- 未登录/离线时继续写本机，联网登录后补传。
+- 同一账号多设备同时修改时，整份数据后写覆盖；逐条合并仍在计划中。
+- 云端配置在 `config.js`（公开 anon key）；表结构见 `supabase/migrations/`。
+
 ## 数据与备份
 
-- 所有数据保存在浏览器的 `localStorage`，按日期存储，不上传。
-- 换浏览器、清浏览器数据、换设备后数据不会自动同步。
-- 跨设备迁移：**导出全部（.json）→ 在新设备导入备份**。
+- 默认先写浏览器 `localStorage`，离线可用。
+- 登录后同一份数据会同步到 Supabase（每个用户一行 JSON，RLS 隔离）。
+- 换设备：登录同一邮箱即可；也可以导出/导入备份。
+- 同一账号多设备同时修改时，整份数据后写覆盖；冲突合并仍在计划中。
 - 建议偶尔导出一份 JSON 放到别处。
 
 ## 已知限制
 
-- 数据不跨设备同步（纯本地）。
-- 清除浏览器数据会丢记录，务必保留备份。
+- 未登录时数据只在本机；换设备需要登录或导出/导入。
+- 同一账号多设备同时改是整份覆盖，没有逐条合并。
+- 密码重置暂时没有独立 UI，可在 Supabase 后台重置。
+- 清除浏览器数据会丢本机记录，务必保留备份。
 - 艺术字体依赖 macOS 系统字体；iPhone / Android 上可能没有同款，会回退成普通字体。
 - 手机双栏为了塞下布局，字号偏小，并隐藏了「节数」列。
 

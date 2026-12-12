@@ -1,10 +1,12 @@
 /* adhd-me service worker: offline-first for the app shell */
-const CACHE = 'adhdme-v47';
+const CACHE = 'adhdme-v49';
 const CORE = [
   './',
   './index.html',
-  './styles.css?v=47',
-  './app.js?v=47',
+  './styles.css?v=49',
+  './app.js?v=49',
+  './config.js',
+  './vendor/supabase.js',
   './manifest.webmanifest',
   './favicon-32.png',
   './apple-touch-icon.png',
@@ -33,6 +35,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  try { if (new URL(event.request.url).origin !== self.location.origin) return; } catch (e) { return; }
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).then((res) => {

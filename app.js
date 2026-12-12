@@ -104,7 +104,7 @@
       mergeImport: '合并导入',
       importMerged: '已合并 {n} 天',
       backupReminder: '记录有一阵没备份了，设置里可以导出 .json。',
-      backupHint: '数据只在本机；建议偶尔导出一次备份。',
+      backupHint: '本地优先；登录后会同步到云端，也可以随时导出备份。',
       finish: '完成',
       paperGrid: '方格',
       paperLined: '横线',
@@ -149,6 +149,30 @@
       alertStorageFull: '浏览器本地存储已满，保存失败。可以换一张更小的纸纹图片，或清理一些旧记录。',
       alertTextureTooLarge: '纸纹图片太大了（上限 1.5 MB），请换一张更小的图片。',
       alertTextureType: '请选择图片文件（PNG / JPG / WebP / GIF）。',
+      account: '账号',
+      authTitle: '登录 adhd-me',
+      authSub: '用邮箱和密码登录，数据会在设备之间同步；注册后需点一次邮件确认。也可以先离线使用。',
+      authEmail: '邮箱',
+      authPassword: '密码',
+      authSignin: '登录',
+      authSignup: '注册',
+      authOffline: '先离线使用',
+      authSending: '正在处理…',
+      authConfirmSent: '确认邮件已发送。请打开邮件里的确认链接，然后回来用邮箱和密码登录。',
+      authBadLogin: '邮箱或密码不对。',
+      authNeedConfirm: '邮箱还没确认，请先点邮件里的确认链接。',
+      authExists: '这个邮箱已经注册，直接登录即可。',
+      authNotSignedIn: '未登录（数据只在本机）',
+      authSignedIn: '已登录，数据会同步到云端。',
+      authLoginToSync: '登录以同步',
+      authSignout: '退出登录',
+      authSyncing: '同步中…',
+      authSynced: '已同步',
+      authSyncError: '同步失败，本地数据已保存。',
+      authOfflineStatus: '离线：本地数据已保存。',
+      authCloudAsk: '云端已有数据。确定用云端覆盖本机吗？取消则用本机覆盖云端。',
+      authPasswordShort: '密码至少 6 位。',
+      authEmailInvalid: '请输入有效邮箱。',
       alertExportFail: '导出失败：',
       alertInvalidBackup: '不是有效的备份文件',
       confirmImport: '导入会覆盖当前所有记录和设置，确定吗？',
@@ -298,6 +322,30 @@
       alertStorageFull: 'Browser storage is full. Save failed. Try a smaller texture image or remove some old entries.',
       alertTextureTooLarge: 'That texture image is too large (1.5 MB limit). Please choose a smaller one.',
       alertTextureType: 'Please choose an image file (PNG / JPG / WebP / GIF).',
+      account: 'Account',
+      authTitle: 'Sign in to adhd-me',
+      authSub: 'Sign in with email and password to sync across devices. After signing up, confirm once via email. You can also use it offline first.',
+      authEmail: 'Email',
+      authPassword: 'Password',
+      authSignin: 'Sign in',
+      authSignup: 'Sign up',
+      authOffline: 'Use offline first',
+      authSending: 'Working…',
+      authConfirmSent: 'Confirmation email sent. Open the link in that email, then come back and sign in with your email and password.',
+      authBadLogin: 'Email or password is incorrect.',
+      authNeedConfirm: 'Email is not confirmed yet. Open the confirmation link first.',
+      authExists: 'This email is already registered — just sign in.',
+      authNotSignedIn: 'Not signed in (data stays on this device)',
+      authSignedIn: 'Signed in — data syncs to the cloud.',
+      authLoginToSync: 'Sign in to sync',
+      authSignout: 'Sign out',
+      authSyncing: 'Syncing…',
+      authSynced: 'Synced',
+      authSyncError: 'Sync failed; local data is saved.',
+      authOfflineStatus: 'Offline: local data is saved.',
+      authCloudAsk: 'Cloud data exists. Use the cloud copy and overwrite this device? Cancel will upload this device and overwrite the cloud.',
+      authPasswordShort: 'Password must be at least 6 characters.',
+      authEmailInvalid: 'Enter a valid email address.',
       alertExportFail: 'Export failed: ',
       alertInvalidBackup: 'Not a valid backup file',
       confirmImport: 'Importing will overwrite all current data. Continue?',
@@ -341,6 +389,10 @@
   var saveTimer = null;
   var quotaWarned = false;
   var lastUndo = null;
+  var CLOUD_USER_KEY = 'adhdme.user';
+  var CLOUD_AT_KEY = 'adhdme.cloudAt';
+  var CLOUD_DIRTY_KEY = 'adhdme.cloudDirty';
+  var cloud = { client: null, session: null, ready: false, dirty: false, timer: null, userId: null, offline: false, suppress: false, error: false, lastPushedJson: null };
 
   /* =========================================================
      日期工具
@@ -559,6 +611,7 @@
         if (!hasContent(store.days[ds])) delete store.days[ds];
       });
       localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      if (!cloud.suppress) scheduleCloud();
       return true;
     } catch (e) {
       console.warn('保存失败', e);
@@ -1923,6 +1976,310 @@
     setTimeout(function () { showToast(t('backupReminder')); }, 2600);
   }
 
+
+  /* =========================================================
+     账号 / Supabase
+     ========================================================= */
+
+  function cloudAuthEnabled() {
+    var c = window.ADHDME_CONFIG;
+    return !!(c && c.supabaseUrl && c.supabaseKey && window.supabase && window.supabase.createClient);
+  }
+
+  function authDisabled() {
+    try {
+      return /(?:^|[?&])noauth=1(?:&|$)/.test(location.search || '') || localStorage.getItem('adhdme.noauth') === '1';
+    } catch (e) { return false; }
+  }
+
+  function setAuthMsg(text, isError) {
+    var el = $('auth-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('error', !!isError);
+  }
+
+  function setCloudBusy() {
+    cloud.error = false;
+    var status = $('account-status');
+    if (status) status.textContent = t('authSyncing');
+  }
+
+  function setCloudError() {
+    cloud.error = true;
+    var status = $('account-status');
+    if (status) status.textContent = t('authSyncError');
+  }
+
+  function renderAccount() {
+    var email = $('account-email'), status = $('account-status');
+    var loginBtn = $('account-login'), outBtn = $('auth-signout');
+    if (email) {
+      email.textContent = cloud.session && cloud.session.user ? (cloud.session.user.email || t('authSignedIn')) : t('authNotSignedIn');
+    }
+    if (loginBtn) loginBtn.classList.toggle('hidden', !!cloud.session);
+    if (outBtn) outBtn.classList.toggle('hidden', !cloud.session);
+    if (!status) return;
+    if (!cloud.client) { status.textContent = ''; return; }
+    if (!cloud.session) { status.textContent = cloud.offline ? t('authOfflineStatus') : ''; return; }
+    if (cloud.error) { status.textContent = t('authSyncError'); return; }
+    if (!cloud.ready || cloud.dirty) { status.textContent = t('authSyncing'); return; }
+    status.textContent = t('authSynced');
+  }
+
+  function showAuth(force) {
+    if (cloud.offline && !force) return;
+    var el = $('auth-screen');
+    if (!el) return;
+    el.classList.remove('hidden');
+    renderAccount();
+    setTimeout(function () { var e = $('auth-email'); if (e) e.focus(); }, 80);
+  }
+
+  function hideAuth() {
+    var el = $('auth-screen');
+    if (el) el.classList.add('hidden');
+  }
+
+  function authErrorText(err) {
+    var m = String(err && err.message || err || '').toLowerCase();
+    if (m.indexOf('invalid login') >= 0 || m.indexOf('invalid credentials') >= 0) return t('authBadLogin');
+    if (m.indexOf('email not confirmed') >= 0) return t('authNeedConfirm');
+    if (m.indexOf('already registered') >= 0 || m.indexOf('already exists') >= 0) return t('authExists');
+    if (m.indexOf('password') >= 0 && m.indexOf('6') >= 0) return t('authPasswordShort');
+    if (m.indexOf('invalid email') >= 0) return t('authEmailInvalid');
+    return (err && err.message) || t('authSyncError');
+  }
+
+  function authSignIn() {
+    if (!cloud.client) return;
+    var email = (val('auth-email') || '').trim();
+    var password = val('auth-password') || '';
+    if (!email || email.indexOf('@') < 0) { setAuthMsg(t('authEmailInvalid'), true); return; }
+    if (!password || password.length < 6) { setAuthMsg(t('authPasswordShort'), true); return; }
+    setAuthMsg(t('authSending'));
+    cloud.client.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
+      if (res.error) { setAuthMsg(authErrorText(res.error), true); return; }
+      setAuthMsg('');
+      hideAuth();
+    }).catch(function (e) { setAuthMsg(authErrorText(e), true); });
+  }
+
+  function authSignUp() {
+    if (!cloud.client) return;
+    var email = (val('auth-email') || '').trim();
+    var password = val('auth-password') || '';
+    if (!email || email.indexOf('@') < 0) { setAuthMsg(t('authEmailInvalid'), true); return; }
+    if (!password || password.length < 6) { setAuthMsg(t('authPasswordShort'), true); return; }
+    setAuthMsg(t('authSending'));
+    cloud.client.auth.signUp({ email: email, password: password, options: { emailRedirectTo: location.origin } }).then(function (res) {
+      if (res.error) { setAuthMsg(authErrorText(res.error), true); return; }
+      if (res.data && res.data.session) { setAuthMsg(''); hideAuth(); }
+      else setAuthMsg(t('authConfirmSent'));
+    }).catch(function (e) { setAuthMsg(authErrorText(e), true); });
+  }
+
+  function bindAuthUI() {
+    var form = $('auth-form');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); authSignIn(); });
+    var signup = $('auth-signup');
+    if (signup) signup.addEventListener('click', authSignUp);
+    var offline = $('auth-offline');
+    if (offline) offline.addEventListener('click', function () { cloud.offline = true; hideAuth(); renderAccount(); });
+    var login = $('account-login');
+    if (login) login.addEventListener('click', function () { cloud.offline = false; closeAllModals(); showAuth(true); });
+    var out = $('auth-signout');
+    if (out) out.addEventListener('click', function () {
+      if (!cloud.client) return;
+      cloud.client.auth.signOut().then(function () {
+        cloud.session = null; cloud.ready = false; cloud.userId = null;
+        renderAccount(); showAuth(true); closeAllModals();
+      });
+    });
+  }
+
+  function hasAnyLocalData() {
+    if (!store) return false;
+    if (store.days && Object.keys(store.days).length) return true;
+    if (store.template) return true;
+    if (store.templates && store.templates.length) return true;
+    if (store.settings && JSON.stringify(store.settings) !== JSON.stringify(DEFAULT_SETTINGS)) return true;
+    return false;
+  }
+
+  function resetLocalStore() {
+    store = { days: {}, settings: Object.assign({}, DEFAULT_SETTINGS), template: null, templates: [], activeTemplateId: null };
+    cloud.lastPushedJson = null;
+  }
+
+  function applyCloudStore(norm, updatedAt) {
+    cloud.suppress = true;
+    store = {
+      days: norm.days,
+      settings: norm.settings,
+      templates: norm.templates,
+      activeTemplateId: norm.activeTemplateId,
+      template: norm.template,
+      lastExport: norm.lastExport
+    };
+    save();
+    cloud.suppress = false;
+    applyLanguage();
+    renderAll();
+    cloud.ready = true;
+    cloud.dirty = false;
+    cloud.error = false;
+    cloud.updatedAt = updatedAt || null;
+    try {
+      if (updatedAt) localStorage.setItem(CLOUD_AT_KEY, updatedAt);
+      localStorage.setItem(CLOUD_DIRTY_KEY, '0');
+    } catch (e) {}
+    try { cloud.lastPushedJson = JSON.stringify(store); } catch (e) {}
+    renderAccount();
+  }
+
+  function uploadLocalStore() {
+    if (!cloud.client || !cloud.session) return;
+    var uid = cloud.session.user.id;
+    var snapshot;
+    try { snapshot = JSON.stringify(store); } catch (e) { return; }
+    setCloudBusy();
+    cloud.client.from('planner').upsert({ user_id: uid, data: store }, { onConflict: 'user_id' }).select('updated_at').single().then(function (res) {
+      if (res.error) { console.warn('cloud upload failed', res.error); setCloudError(); return; }
+      cloud.ready = true; cloud.dirty = false; cloud.error = false;
+      cloud.updatedAt = res.data && res.data.updated_at;
+      cloud.lastPushedJson = snapshot;
+      try {
+        localStorage.setItem(CLOUD_USER_KEY, uid);
+        if (cloud.updatedAt) localStorage.setItem(CLOUD_AT_KEY, cloud.updatedAt);
+        localStorage.setItem(CLOUD_DIRTY_KEY, '0');
+      } catch (e) {}
+      try { if (JSON.stringify(store) !== snapshot) scheduleCloud(); } catch (e) {}
+      renderAccount();
+    }).catch(function (e) { console.warn('cloud upload failed', e); setCloudError(); });
+  }
+
+  function syncCloud() {
+    if (!cloud.client || !cloud.session) return;
+    var uid = cloud.session.user.id;
+    var owner = null, knownAt = null, dirty = false;
+    try {
+      owner = localStorage.getItem(CLOUD_USER_KEY);
+      knownAt = localStorage.getItem(CLOUD_AT_KEY);
+      dirty = localStorage.getItem(CLOUD_DIRTY_KEY) === '1';
+    } catch (e) {}
+    if (owner && owner !== uid) {
+      resetLocalStore();
+      knownAt = null;
+      dirty = false;
+      try { localStorage.removeItem(CLOUD_AT_KEY); localStorage.setItem(CLOUD_DIRTY_KEY, '0'); } catch (e) {}
+    }
+    try { localStorage.setItem(CLOUD_USER_KEY, uid); } catch (e) {}
+    setCloudBusy();
+    cloud.client.from('planner').select('data, updated_at').eq('user_id', uid).maybeSingle().then(function (res) {
+      if (res.error) { console.warn('cloud load failed', res.error); setCloudError(); return; }
+      if (!res.data) {
+        if (hasAnyLocalData() || dirty) uploadLocalStore();
+        else {
+          cloud.ready = true; cloud.dirty = false; cloud.error = false;
+          try { cloud.lastPushedJson = JSON.stringify(store); } catch (e) {}
+          renderAccount();
+        }
+        return;
+      }
+      var norm;
+      try { norm = normalizeBackup(res.data.data, false); } catch (e) { console.warn('cloud data invalid', e); setCloudError(); return; }
+      if (!hasAnyLocalData()) {
+        applyCloudStore(norm, res.data.updated_at);
+        return;
+      }
+      if (!dirty && knownAt && knownAt === res.data.updated_at) {
+        cloud.ready = true; cloud.dirty = false; cloud.error = false; cloud.updatedAt = res.data.updated_at;
+        try { cloud.lastPushedJson = JSON.stringify(store); localStorage.setItem(CLOUD_DIRTY_KEY, '0'); } catch (e) {}
+        renderAccount();
+        return;
+      }
+      if (confirm(t('authCloudAsk'))) applyCloudStore(norm, res.data.updated_at);
+      else uploadLocalStore();
+    }).catch(function (e) { console.warn('cloud load failed', e); setCloudError(); });
+  }
+
+  function scheduleCloud() {
+    if (!cloud.client || !cloud.session || cloud.suppress) return;
+    var snapshot;
+    try { snapshot = JSON.stringify(store); } catch (e) { return; }
+    if (cloud.lastPushedJson === snapshot) {
+      cloud.dirty = false;
+      try { localStorage.setItem(CLOUD_DIRTY_KEY, '0'); } catch (e) {}
+      return;
+    }
+    cloud.dirty = true;
+    try { localStorage.setItem(CLOUD_DIRTY_KEY, '1'); } catch (e) {}
+    if (!cloud.ready) return;
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(pushCloud, 700);
+  }
+
+  function pushCloud() {
+    if (!cloud.client || !cloud.session || !cloud.ready) return;
+    if (!navigator.onLine) { cloud.dirty = true; renderAccount(); return; }
+    var uid = cloud.session.user.id;
+    var snapshot;
+    try { snapshot = JSON.stringify(store); } catch (e) { return; }
+    setCloudBusy();
+    cloud.dirty = true;
+    cloud.client.from('planner').upsert({ user_id: uid, data: store }, { onConflict: 'user_id' }).select('updated_at').single().then(function (res) {
+      if (res.error) { console.warn('cloud save failed', res.error); setCloudError(); return; }
+      cloud.dirty = false; cloud.error = false;
+      cloud.updatedAt = res.data && res.data.updated_at;
+      cloud.lastPushedJson = snapshot;
+      try {
+        if (cloud.updatedAt) localStorage.setItem(CLOUD_AT_KEY, cloud.updatedAt);
+        localStorage.setItem(CLOUD_DIRTY_KEY, '0');
+      } catch (e) {}
+      try { if (JSON.stringify(store) !== snapshot) scheduleCloud(); } catch (e) {}
+      renderAccount();
+    }).catch(function (e) { console.warn('cloud save failed', e); setCloudError(); });
+  }
+
+  function handleCloudSession(s) {
+    if (!s || !s.user) return;
+    if (cloud.userId === s.user.id) { cloud.session = s; return; }
+    cloud.session = s;
+    cloud.userId = s.user.id;
+    cloud.offline = false;
+    cloud.ready = false;
+    cloud.dirty = false;
+    cloud.error = false;
+    hideAuth();
+    renderAccount();
+    syncCloud();
+  }
+
+  function initAuth() {
+    if (!cloudAuthEnabled() || authDisabled()) {
+      hideAuth();
+      renderAccount();
+      return;
+    }
+    cloud.client = window.supabase.createClient(window.ADHDME_CONFIG.supabaseUrl, window.ADHDME_CONFIG.supabaseKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    bindAuthUI();
+    cloud.client.auth.getSession().then(function (res) {
+      var s = res && res.data ? res.data.session : null;
+      if (s) handleCloudSession(s); else showAuth();
+    }).catch(function (e) { console.warn('auth init failed', e); showAuth(); });
+    cloud.client.auth.onAuthStateChange(function (event, s) {
+      if (!s) {
+        cloud.session = null; cloud.ready = false; cloud.userId = null;
+        renderAccount(); showAuth(true);
+      } else {
+        handleCloudSession(s);
+      }
+    });
+  }
+
   function init() {
     load();
     if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shell) {
@@ -1937,8 +2294,10 @@
     playSplash();
     registerSW();
     maybeRemindBackup();
+    initAuth();
   }
 
+  window.addEventListener('online', function () { if (cloud.dirty) pushCloud(); });
   window.addEventListener('pagehide', function () { save(); });
   window.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') save();
