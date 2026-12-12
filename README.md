@@ -159,6 +159,7 @@ open "mac/adhd-me.app"
 ├── tests/run.js            # 56 项 UI 测试（jsdom）
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
+├── design/                 # 图标 / 社交预览源文件
 ├── screenshots/            # README 截图
 ├── README.md
 └── .gitignore              # 忽略打包出来的 .app 等

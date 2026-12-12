@@ -159,6 +159,7 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 ├── tests/run.js            # 56 UI tests (jsdom)
 ├── package.json            # npm test
 ├── .github/workflows/test.yml # CI
+├── design/                 # icon / social-preview sources
 ├── screenshots/            # README images
 ├── README.md               # Chinese
 ├── README.en.md            # English
