@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=52">
+<link rel="stylesheet" href="styles.css?v=53">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -214,6 +214,11 @@
         <button class="ghost-btn small account-action hidden" id="auth-signout" data-i18n="authSignout">退出登录</button>
         <button class="ghost-btn small account-action hidden" id="cloud-retry" data-i18n="authRetry">重试同步</button>
       </div>
+      <div class="storage-status">
+        <div><span data-i18n="storageLocal">本地</span><b id="storage-local-status">已开启</b></div>
+        <div><span data-i18n="storageCloud">云端</span><b id="storage-cloud-status">登录后开启</b></div>
+      </div>
+      <p class="hint" data-i18n="storageHint">本地始终写入本机浏览器；云端是 adhd-me 的 Supabase，只有登录后才会同步。</p>
     </div>
 
     <div class="setting-block">
@@ -317,7 +322,11 @@
     <div class="auth-brand" aria-hidden="true">adhd-me</div>
     <p class="auth-checking" id="auth-checking" data-i18n="authChecking">正在检查登录…</p>
     <h2 data-i18n="authTitle">登录</h2>
-    <p class="auth-sub" data-i18n="authSub">用邮箱登录，数据会在设备之间同步；也可以先离线使用。</p>
+    <p class="auth-sub" data-i18n="authSub">本地存储始终开启；登录后额外同步到 adhd-me 云端。注册后需点一次邮件确认，也可以游客模式使用。</p>
+    <div class="auth-storage">
+      <span><b data-i18n="storageLocal">本地</b><em data-i18n="storageLocalDesc">本机浏览器，游客也能存</em></span>
+      <span><b data-i18n="storageCloud">云端</b><em data-i18n="storageCloudDesc">登录后同步到 adhd-me 云端</em></span>
+    </div>
     <form id="auth-form">
       <label class="field"><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" autocomplete="email" inputmode="email" required></label>
       <label class="field"><span data-i18n="authPassword">密码</span><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required></label>
@@ -339,14 +348,14 @@
       <label class="field"><span data-i18n="authConfirmPassword">确认密码</span><input id="auth-confirm-password" type="password" minlength="6"></label>
       <div class="auth-actions"><button class="primary-btn" id="auth-reset-save" type="button" data-i18n="authSavePassword">保存密码</button></div>
     </div>
-    <button class="link-btn" id="auth-offline" type="button" data-i18n="authOffline">游客模式（仅本机）</button>
+    <button class="link-btn" id="auth-offline" type="button" data-i18n="authOffline">游客模式（本地存储）</button>
   </div>
 </div>
 
-<button class="guest-chip hidden" id="guest-chip" type="button" data-i18n="guestChip">游客 · 仅本机</button>
+<button class="guest-chip hidden" id="guest-chip" type="button" data-i18n="guestChip" data-i18n-title="guestChipTitle" title="登录后开启云端同步">游客 · 本地存储</button>
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

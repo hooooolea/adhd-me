@@ -234,6 +234,8 @@ It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI r
 
 <p align="center"><img src="screenshots/guest-warning.png" alt="Guest mode warning" width="420"></p>
 
+- **Local storage**: always writes to this browser; guests and signed-out users can save.
+- **Cloud storage**: the adhd-me Supabase project; only syncs after sign-in.
 - Settings → Account: sign up / sign in with email and password; confirm the email once.
 - After sign-in, data syncs to Supabase (one JSON row per user, isolated by RLS); use the same email on another device.
 - Signed out or offline, data stays local and uploads after sign-in; “Use offline first” is remembered.
@@ -268,6 +270,7 @@ It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI r
 - Month view and streak stats
 - Focus timer (Pomodoro)
 - More cross-platform fonts (Long Cang, HanziPen, ...)
+- AI review: after sign-in, analyze completion and procrastination patterns from cloud data and suggest next steps (future)
 
 ## Notes
 
