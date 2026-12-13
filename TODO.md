@@ -18,8 +18,8 @@
 
 ## 需要你操作
 
-- [ ] Cloudflare DNS：`plan` CNAME → `adhd-me.pages.dev`（Proxied）
-- [ ] 域名生效后告诉我，我切 Supabase Site URL 到 `plan.ejuerz.com`
+- [x] Cloudflare DNS：`plan` CNAME → `adhd-me.pages.dev`（Proxied）
+- [x] Supabase Site URL 已切到 `https://plan.ejuerz.com`
 - [ ] Supabase 后台 revoke `adhd-me-setup` token；删除本地 `.secrets/supabase-service-role`（如果不再需要管理）
 - [ ] Cloudflare 开启 2FA
 - [ ] 腾讯云：换密码 / SSH key / fail2ban / ufw

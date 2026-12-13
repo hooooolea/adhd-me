@@ -3,7 +3,7 @@
 [中文](README.md) · **[English](README.en.md)**
 
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
-[![Online](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://adhd-me.pages.dev/)
+[![Online](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://plan.ejuerz.com/)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-desktop-app)
 
 A day-per-page, notebook-style planner with five sections — **Time / Goals / Motivation / To-Do / Happiness** — plus a date archive and appearance settings. Everything stays on your own device.
@@ -16,7 +16,7 @@ A day-per-page, notebook-style planner with five sections — **Time / Goals / M
 
 ### Online
 
-<https://adhd-me.pages.dev/>
+<https://plan.ejuerz.com/>
 
 ### Local
 
@@ -34,7 +34,7 @@ Open it through an `http://` local server; CSP blocks external scripts under `fi
 
 ### Add to the iPhone / iPad Home Screen (recommended)
 
-1. Open <https://adhd-me.pages.dev/> in **Safari**
+1. Open <https://plan.ejuerz.com/> in **Safari**
 2. Tap the Share button → **Add to Home Screen**
 3. Open it from the Home Screen — it runs standalone without Safari chrome
 
@@ -205,7 +205,7 @@ bash scripts/build-web.sh
 wrangler pages deploy dist --project-name adhd-me --branch main
 ```
 
-Live at <https://adhd-me.pages.dev/>. Add `plan.ejuerz.com` under the Pages project → Custom domains.
+Live at <https://plan.ejuerz.com/> (Cloudflare Pages custom domain is active).
 
 Auto-deploy: `.github/workflows/deploy-cloudflare.yml` builds and deploys on push to `main`; add a `CLOUDFLARE_API_TOKEN` GitHub Actions secret (Pages:Edit). Without it the workflow skips.
 

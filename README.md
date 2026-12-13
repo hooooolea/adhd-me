@@ -3,7 +3,7 @@
 **[中文](README.md)** · [English](README.en.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
-[![在线版](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://adhd-me.pages.dev/)
+[![在线版](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://plan.ejuerz.com/)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-桌面版)
 
 一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。数据只存在你自己的设备里。
@@ -16,7 +16,7 @@
 
 ### 在线访问（手机 / 电脑）
 
-<https://adhd-me.pages.dev/>
+<https://plan.ejuerz.com/>
 
 ### 本地运行
 
@@ -34,7 +34,7 @@ python3 -m http.server 8000
 
 ### 装到 iPhone / iPad 主屏（推荐）
 
-1. 用 **Safari** 打开 <https://adhd-me.pages.dev/>
+1. 用 **Safari** 打开 <https://plan.ejuerz.com/>
 2. 点底部分享按钮 → **添加到主屏幕**
 3. 之后从主屏幕打开，独立全屏运行，不显示 Safari 地址栏
 
@@ -209,7 +209,7 @@ bash scripts/build-web.sh
 wrangler pages deploy dist --project-name adhd-me --branch main
 ```
 
-线上：<https://adhd-me.pages.dev/>。自定义域名 `plan.ejuerz.com` 在 Pages 项目 → Custom domains 添加。
+线上：<https://plan.ejuerz.com/>（Cloudflare Pages 自定义域名已生效）。
 
 自动部署：`.github/workflows/deploy-cloudflare.yml` 会在 push `main` 时构建并部署；需要给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN`（Pages:Edit）。没加 token 时该 workflow 会跳过。
 

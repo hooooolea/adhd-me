@@ -36,8 +36,8 @@ flowchart TD
 
 ## 需要你操作
 
-- [ ] Cloudflare DNS：`plan` CNAME → `adhd-me.pages.dev`（Proxied）
-- [ ] 域名生效后告诉我，我切 Supabase Site URL
+- [x] Cloudflare DNS：`plan` CNAME → `adhd-me.pages.dev`（Proxied）
+- [x] 域名生效后切 Supabase Site URL
 - [ ] Supabase 后台 revoke `adhd-me-setup` token
 - [ ] Cloudflare 开启 2FA
 - [ ] 腾讯云：换密码 / SSH key / fail2ban / ufw
