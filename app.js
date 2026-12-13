@@ -43,6 +43,7 @@
       help3: '设置里：正文字体控制输入框，标题字体只控制分区标题。',
       help4: '本地始终保存；游客模式不同步云端；登录后同步到 adhd-me 云端，也建议偶尔导出 .json 备份。',
       help5: '侧栏底部或设置里可以切换 中文 / English。',
+      versionLabel: '版本',
       noArchive: '还没有存档',
       searchPlaceholder: '搜索记录…',
       searchEmpty: '没有找到',
@@ -2553,6 +2554,10 @@
     maybeAutoTemplate(current);
     applyRecurring(current);
     applyLanguage();
+    var appScript = document.querySelector('script[src*="app.js"]');
+    var appVer = appScript && appScript.src.match(/[?&]v=(\d+)/);
+    var appVerEl = $('app-version');
+    if (appVer && appVerEl) appVerEl.textContent = 'v' + appVer[1];
     playSplash();
     registerSW();
     maybeRemindBackup();

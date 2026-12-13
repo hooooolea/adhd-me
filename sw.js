@@ -1,10 +1,10 @@
 /* adhd-me service worker: offline-first for the app shell */
-const CACHE = 'adhdme-v55';
+const CACHE = 'adhdme-v56';
 const CORE = [
   './',
   './index.html',
-  './styles.css?v=55',
-  './app.js?v=55',
+  './styles.css?v=56',
+  './app.js?v=56',
   './config.js',
   './vendor/supabase.js',
   './manifest.webmanifest',

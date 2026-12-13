@@ -50,6 +50,8 @@ You can skip installing and use it in Safari, but there is no standalone window 
 
 ## macOS desktop app
 
+> The Mac app embeds its web assets and does not auto-update from the live site; rebuild or replace the app after web changes, or download the latest release.
+
 ```bash
 bash mac/build.sh
 open "mac/adhd-me.app"

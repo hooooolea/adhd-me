@@ -50,6 +50,8 @@ python3 -m http.server 8000
 
 ## macOS 桌面版
 
+> Mac App 内嵌网页资源，不会自动从线上更新；网页改动后需要重新打包/替换 App，或下载最新 release。
+
 ```bash
 bash mac/build.sh
 open "mac/adhd-me.app"

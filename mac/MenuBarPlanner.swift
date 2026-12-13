@@ -666,7 +666,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
     private func loadSite() {
         guard port != 0, let web = webView else { return }
-        web.load(URLRequest(url: URL(string: "http://127.0.0.1:\(port)/index.html")!))
+        var request = URLRequest(url: URL(string: "http://127.0.0.1:\(port)/index.html")!)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        web.load(request)
     }
 
     // MARK: 网页 -> 外壳
