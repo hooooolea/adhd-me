@@ -234,9 +234,12 @@ bash scripts/bump-version.sh 46     # 或指定版本
 
 <p align="center"><img src="screenshots/auth.png" alt="登录页" width="420"> <img src="screenshots/auth-mobile.png" alt="手机登录" width="150"></p>
 
+<p align="center"><img src="screenshots/guest-warning.png" alt="游客模式提醒" width="420"></p>
+
 - 设置 → 账号：邮箱 + 密码注册/登录；注册后点一次邮件确认。
 - 登录后数据同步到 Supabase（每个用户一行 JSON，RLS 隔离）；换设备登录同一邮箱即可。
 - 未登录/离线时继续写本机，联网登录后补传；「先离线使用」会被记住。
+- **游客模式**：只写本机、不同步云端；进入前会弹提醒，侧边会常驻「游客 · 仅本机」标记。清除浏览器数据会丢失。
 - 有「忘记密码 / 重发确认邮件」；恢复链接打开后可在 App 内设置新密码。
 - 切换账号时先备份旧本机数据、清空落盘，再从云端加载新账号；旧账号数据不会上传到新账号。
 - 同一账号多设备同时修改时，整份数据后写覆盖；逐条合并仍在计划中。

@@ -41,7 +41,7 @@
       help1: '按 N 或点右下角 ＋ 快速记一笔；Esc 关闭弹层。',
       help2: '条目右侧 → 单独迁移；To-Do 标题右侧「迁移」批量迁移未完成的事。',
       help3: '设置里：正文字体控制输入框，标题字体只控制分区标题。',
-      help4: '未登录时数据只在本机；登录后会同步到云端，也建议偶尔导出 .json 备份。',
+      help4: '游客模式只把数据存在本机浏览器，不同步云端；登录后才会同步，也建议偶尔导出 .json 备份。',
       help5: '侧栏底部或设置里可以切换 中文 / English。',
       noArchive: '还没有存档',
       searchPlaceholder: '搜索记录…',
@@ -152,12 +152,12 @@
       alertTextureType: '请选择图片文件（PNG / JPG / WebP / GIF）。',
       account: '账号',
       authTitle: '登录',
-      authSub: '用邮箱和密码登录，数据会在设备之间同步；注册后需点一次邮件确认。也可以先离线使用。',
+      authSub: '用邮箱和密码登录，数据会在设备之间同步；注册后需点一次邮件确认。也可以游客模式仅本机使用。',
       authEmail: '邮箱',
       authPassword: '密码',
       authSignin: '登录',
       authSignup: '注册',
-      authOffline: '先离线使用',
+      authOffline: '游客模式（仅本机）',
       authSending: '正在处理…',
       authConfirmSent: '确认邮件已发送。请打开邮件里的确认链接，然后回来用邮箱和密码登录。',
       authBadLogin: '邮箱或密码不对。',
@@ -170,7 +170,14 @@
       authSyncing: '同步中…',
       authSynced: '已同步',
       authSyncError: '同步失败，本地数据已保存。',
-      authOfflineStatus: '离线：本地数据已保存。',
+      authOfflineStatus: '游客模式：仅保存在本机，未同步云端。',
+      authGuest: '游客模式（仅本机，不同步云端）',
+      guestTitle: '游客模式',
+      guestWarning: '游客模式不会把内容保存到云端账号，只存在这台设备的浏览器里。清除浏览器数据、换设备或重装后无法恢复。',
+      guestCancel: '去登录',
+      guestContinue: '继续游客模式',
+      guestChip: '游客 · 仅本机',
+      guestEntered: '游客模式：内容只保存在本机，不会同步到云端。',
       authCloudAsk: '云端已有数据。确定用云端覆盖本机吗？取消则用本机覆盖云端。',
       authPasswordShort: '密码至少 6 位。',
       authEmailInvalid: '请输入有效邮箱。',
@@ -344,12 +351,12 @@
       alertTextureType: 'Please choose an image file (PNG / JPG / WebP / GIF).',
       account: 'Account',
       authTitle: 'Sign in',
-      authSub: 'Sign in with email and password to sync across devices. After signing up, confirm once via email. You can also use it offline first.',
+      authSub: 'Sign in with email and password to sync across devices. After signing up, confirm once via email. You can also use guest mode on this device only.',
       authEmail: 'Email',
       authPassword: 'Password',
       authSignin: 'Sign in',
       authSignup: 'Sign up',
-      authOffline: 'Use offline first',
+      authOffline: 'Guest mode (this device only)',
       authSending: 'Working…',
       authConfirmSent: 'Confirmation email sent. Open the link in that email, then come back and sign in with your email and password.',
       authBadLogin: 'Email or password is incorrect.',
@@ -362,7 +369,14 @@
       authSyncing: 'Syncing…',
       authSynced: 'Synced',
       authSyncError: 'Sync failed; local data is saved.',
-      authOfflineStatus: 'Offline: local data is saved.',
+      authOfflineStatus: 'Guest mode: saved on this device only; not synced.',
+      authGuest: 'Guest mode (local only, not synced)',
+      guestTitle: 'Guest mode',
+      guestWarning: 'Guest mode does not save to a cloud account; content stays in this browser only. Clearing site data, switching devices or reinstalling loses it.',
+      guestCancel: 'Sign in instead',
+      guestContinue: 'Continue as guest',
+      guestChip: 'Guest · local only',
+      guestEntered: 'Guest mode: content is saved on this device only and will not sync.',
       authCloudAsk: 'Cloud data exists. Use the cloud copy and overwrite this device? Cancel will upload this device and overwrite the cloud.',
       authPasswordShort: 'Password must be at least 6 characters.',
       authEmailInvalid: 'Enter a valid email address.',
@@ -2082,11 +2096,14 @@
     var email = $('account-email'), status = $('account-status');
     var loginBtn = $('account-login'), outBtn = $('auth-signout'), retryBtn = $('cloud-retry');
     if (email) {
-      email.textContent = cloud.session && cloud.session.user ? (cloud.session.user.email || t('authSignedIn')) : t('authNotSignedIn');
+      if (cloud.session && cloud.session.user) email.textContent = cloud.session.user.email || t('authSignedIn');
+      else email.textContent = cloud.offline ? t('authGuest') : t('authNotSignedIn');
     }
     if (loginBtn) loginBtn.classList.toggle('hidden', !!cloud.session);
     if (outBtn) outBtn.classList.toggle('hidden', !cloud.session);
     if (retryBtn) retryBtn.classList.toggle('hidden', !(cloud.session && (cloud.error || cloud.dirty)));
+    var chip = $('guest-chip');
+    if (chip) chip.classList.toggle('hidden', !(cloud.offline && !cloud.session));
     if (!status) return;
     if (!cloud.client) { status.textContent = ''; return; }
     if (!cloud.session) { status.textContent = cloud.offline ? t('authOfflineStatus') : ''; return; }
@@ -2209,6 +2226,16 @@
     setAuthMsg('');
   }
 
+  function enterGuestMode() {
+    cloud.offline = true;
+    try { localStorage.setItem(OFFLINE_KEY, '1'); } catch (e) {}
+    var box = $('guest-choice');
+    if (box) box.classList.add('hidden');
+    hideAuth();
+    renderAccount();
+    showToast(t('guestEntered'));
+  }
+
   function bindAuthUI() {
     var form = $('auth-form');
     if (form) form.addEventListener('submit', function (e) { e.preventDefault(); authSignIn(); });
@@ -2225,20 +2252,31 @@
       var p = $('auth-password');
       if (p) p.type = show.checked ? 'text' : 'password';
     });
-    var offline = $('auth-offline');
-    if (offline) offline.addEventListener('click', function () {
-      cloud.offline = true;
-      try { localStorage.setItem(OFFLINE_KEY, '1'); } catch (e) {}
-      hideAuth();
-      renderAccount();
-    });
-    var login = $('account-login');
-    if (login) login.addEventListener('click', function () {
+    function openLogin() {
       cloud.offline = false;
       try { localStorage.removeItem(OFFLINE_KEY); } catch (e) {}
+      var box = $('guest-choice');
+      if (box) box.classList.add('hidden');
       closeAllModals();
       showAuth(true);
+    }
+    var offline = $('auth-offline');
+    if (offline) offline.addEventListener('click', function () {
+      var box = $('guest-choice');
+      if (box) box.classList.remove('hidden');
+      else enterGuestMode();
     });
+    var guestCancel = $('guest-cancel');
+    if (guestCancel) guestCancel.addEventListener('click', function () {
+      var box = $('guest-choice');
+      if (box) box.classList.add('hidden');
+    });
+    var guestContinue = $('guest-continue');
+    if (guestContinue) guestContinue.addEventListener('click', enterGuestMode);
+    var login = $('account-login');
+    if (login) login.addEventListener('click', openLogin);
+    var chip = $('guest-chip');
+    if (chip) chip.addEventListener('click', openLogin);
     var retry = $('cloud-retry');
     if (retry) retry.addEventListener('click', function () {
       if (!cloud.session) return;

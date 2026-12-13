@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=51">
+<link rel="stylesheet" href="styles.css?v=52">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -301,6 +301,17 @@
   </div>
 </div>
 
+<div class="cloud-choice hidden" id="guest-choice">
+  <div class="choice-card">
+    <h3 data-i18n="guestTitle">游客模式</h3>
+    <p class="hint" data-i18n="guestWarning">游客模式不会把内容保存到云端账号，只存在这台设备的浏览器里。清除浏览器数据、换设备或重装后无法恢复。</p>
+    <div class="auth-actions">
+      <button class="ghost-btn" id="guest-cancel" type="button" data-i18n="guestCancel">去登录</button>
+      <button class="primary-btn" id="guest-continue" type="button" data-i18n="guestContinue">继续游客模式</button>
+    </div>
+  </div>
+</div>
+
 <div class="auth-screen checking" id="auth-screen">
   <div class="auth-card">
     <div class="auth-brand" aria-hidden="true">adhd-me</div>
@@ -328,12 +339,14 @@
       <label class="field"><span data-i18n="authConfirmPassword">确认密码</span><input id="auth-confirm-password" type="password" minlength="6"></label>
       <div class="auth-actions"><button class="primary-btn" id="auth-reset-save" type="button" data-i18n="authSavePassword">保存密码</button></div>
     </div>
-    <button class="link-btn" id="auth-offline" type="button" data-i18n="authOffline">先离线使用</button>
+    <button class="link-btn" id="auth-offline" type="button" data-i18n="authOffline">游客模式（仅本机）</button>
   </div>
 </div>
 
+<button class="guest-chip hidden" id="guest-chip" type="button" data-i18n="guestChip">游客 · 仅本机</button>
+
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 </body>
 </html>
