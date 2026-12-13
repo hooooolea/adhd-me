@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=53">
+<link rel="stylesheet" href="styles.css?v=54">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -49,6 +49,8 @@
       <div class="recent-title" data-i18n="archive">日期存档</div>
       <ul id="recent-list"></ul>
     </div>
+
+    <button class="guest-chip hidden" id="guest-chip" type="button" data-i18n="guestChip" data-i18n-title="guestChipTitle" title="登录后开启云端同步">游客 · 本地存储 · 登录</button>
 
     <div class="sidebar-foot">
       <button class="ghost-btn" id="btn-tab" data-i18n-title="collapseTab" title="收起为侧边标签">◀</button>
@@ -352,10 +354,8 @@
   </div>
 </div>
 
-<button class="guest-chip hidden" id="guest-chip" type="button" data-i18n="guestChip" data-i18n-title="guestChipTitle" title="登录后开启云端同步">游客 · 本地存储</button>
-
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=53"></script>
+<script src="app.js?v=54"></script>
 </body>
 </html>

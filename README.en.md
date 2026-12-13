@@ -239,7 +239,7 @@ It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI r
 - Settings → Account: sign up / sign in with email and password; confirm the email once.
 - After sign-in, data syncs to Supabase (one JSON row per user, isolated by RLS); use the same email on another device.
 - Signed out or offline, data stays local and uploads after sign-in; “Use offline first” is remembered.
-- **Guest mode**: local only, never synced to the cloud; a warning appears before entering and a “Guest · local only” chip stays visible. Clearing site data loses it.
+- **Guest mode**: local only, never synced to the cloud; a warning appears before entering and a “Guest · local · sign in” chip sits above the sidebar footer. Clearing site data loses it.
 - Forgot password / resend confirmation are available; the recovery link opens an in-app “set a new password” panel.
 - Switching accounts backs up and clears the old local data before loading the new account; old data is never uploaded to the new account.
 - Multi-device edits are whole-document last-write-wins; per-item merging is planned.
