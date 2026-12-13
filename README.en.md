@@ -2,14 +2,18 @@
 
 [中文](README.md) · **[English](README.en.md)**
 
+[![GitHub](https://img.shields.io/badge/GitHub-hooooolea%2Fadhd--me-181717?style=flat-square&logo=github)](https://github.com/hooooolea/adhd-me)
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
 [![Online](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://plan.ejuerz.com/)
 [![release](https://img.shields.io/badge/release-v1.2.5-111?style=flat-square)](https://github.com/hooooolea/adhd-me/releases/tag/v1.2.5)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-desktop-app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 
 A day-per-page, notebook-style planner with five sections — **Time / Goals / Motivation / To-Do / Happiness** — plus a date archive and appearance settings. Local-first: stays on your device until you sign in, then syncs to your own Supabase cloud.
 
 Current version: **v1.2.5** (web v56 / Mac app v56) · [Changelog](CHANGELOG.md)
+
+Source / GitHub: <https://github.com/hooooolea/adhd-me> · [MIT License](LICENSE)
 
 <p align="center"><img src="screenshots/en-main.png" alt="Desktop (English)" width="560"></p>
 
@@ -281,4 +285,4 @@ It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI r
 
 ## Notes
 
-A personal project, released under the MIT license. Feel free to fork it for your own use.
+A personal project, released under the MIT license. Source: <https://github.com/hooooolea/adhd-me>. Feel free to fork it for your own use.

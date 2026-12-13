@@ -2,14 +2,18 @@
 
 **[中文](README.md)** · [English](README.en.md)
 
+[![GitHub](https://img.shields.io/badge/GitHub-hooooolea%2Fadhd--me-181717?style=flat-square&logo=github)](https://github.com/hooooolea/adhd-me)
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
 [![在线版](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://plan.ejuerz.com/)
 [![release](https://img.shields.io/badge/release-v1.2.5-111?style=flat-square)](https://github.com/hooooolea/adhd-me/releases/tag/v1.2.5)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-桌面版)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 
 一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。本地优先：未登录只写本机，登录后同步到自己的 Supabase 云端。
 
 当前版本：**v1.2.5**（Web v56 / Mac App v56） · [更新记录](CHANGELOG.md)
+
+源码 / GitHub：<https://github.com/hooooolea/adhd-me> · [MIT License](LICENSE)
 
 <p align="center"><img src="screenshots/core.png" alt="桌面版" width="560"></p>
 
@@ -285,4 +289,4 @@ bash scripts/bump-version.sh 46     # 或指定版本
 
 ## 说明
 
-个人自用项目，MIT 许可证。如果你也想用，欢迎 fork 自用。
+个人自用项目，MIT 许可证。源码：<https://github.com/hooooolea/adhd-me>。如果你也想用，欢迎 fork 自用。
