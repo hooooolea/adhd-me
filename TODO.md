@@ -1,8 +1,8 @@
 # TODO / 已知问题
 
-最后更新：2026-12-12（v1.2.2）
+最后更新：2026-12-13（v1.2.5）
 
-## v1.2.0 已完成
+## v1.2.x 已完成
 
 - 账号切换隔离：旧本机数据备份 + 落盘清空，成功同步后才改 owner；界面同步清空
 - 离线偏好持久化；设置里可重新登录
@@ -13,8 +13,10 @@
 - 密码显示切换
 - CSP（脚本/连接/字体限制），导出下载已验证
 - 账号切换/离线/CSP/恢复密码/冲突弹层手动 E2E 已跑通
-- Cloudflare Pages 自动部署 workflow（缺 token 时跳过）
+- Cloudflare Pages 自动部署 workflow，已配置 token 并手动 Run 成功
 - 游客模式提醒 + 侧栏本地/云端存储标记（v1.2.3）
+- 侧栏底部图标分段条、游客标记位置调整（v1.2.4）
+- Mac App 启动忽略缓存 + 设置显示网页版本（v1.2.5）
 
 ## 需要你操作
 
@@ -24,7 +26,7 @@
 - [ ] Cloudflare 开启 2FA
 - [ ] 腾讯云：换密码 / SSH key / fail2ban / ufw
 - [ ] 真实邮箱注册确认；iPhone 主屏 + Mac App 登录同步
-- [ ] 给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN`（Pages:Edit）以启用自动部署
+- [x] 给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN`（Pages:Edit）以启用自动部署
 - [ ] 决定是否停用 GitHub Pages（目前和 Cloudflare Pages 两个 origin）
 
 ## 未来想法

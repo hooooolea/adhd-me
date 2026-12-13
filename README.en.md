@@ -4,9 +4,12 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
 [![Online](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://plan.ejuerz.com/)
+[![release](https://img.shields.io/badge/release-v1.2.5-111?style=flat-square)](https://github.com/hooooolea/adhd-me/releases/tag/v1.2.5)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-desktop-app)
 
-A day-per-page, notebook-style planner with five sections — **Time / Goals / Motivation / To-Do / Happiness** — plus a date archive and appearance settings. Everything stays on your own device.
+A day-per-page, notebook-style planner with five sections — **Time / Goals / Motivation / To-Do / Happiness** — plus a date archive and appearance settings. Local-first: stays on your device until you sign in, then syncs to your own Supabase cloud.
+
+Current version: **v1.2.5** (web v56 / Mac app v56) · [Changelog](CHANGELOG.md)
 
 <p align="center"><img src="screenshots/en-main.png" alt="Desktop (English)" width="560"></p>
 
@@ -48,7 +51,7 @@ Open it through an `http://` local server; CSP blocks external scripts under `fi
 
 You can skip installing and use it in Safari, but there is no standalone window and clearing Safari data is more likely to erase entries. Installing to the Home Screen and exporting backups is safer.
 
-## macOS desktop app
+## macOS desktop app (build from source)
 
 > The Mac app embeds its web assets and does not auto-update from the live site; rebuild or replace the app after web changes, or download the latest release.
 
@@ -142,6 +145,8 @@ Requires Xcode Command Line Tools (`swiftc`). On first launch, if macOS blocks i
 
 ## macOS desktop app
 
+> The app embeds its web assets; after web changes, rebuild or replace the app. It ignores the WebView cache on launch and shows the current web version at the bottom of Settings.
+
 Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 
 - A standard macOS window with **red / yellow / green** buttons: close, minimize, resize. Window size and position are remembered.
@@ -209,7 +214,7 @@ wrangler pages deploy dist --project-name adhd-me --branch main
 
 Live at <https://plan.ejuerz.com/> (Cloudflare Pages custom domain is active).
 
-Auto-deploy: `.github/workflows/deploy-cloudflare.yml` builds and deploys on push to `main`; add a `CLOUDFLARE_API_TOKEN` GitHub Actions secret (Pages:Edit). Without it the workflow skips.
+Auto-deploy is enabled: `.github/workflows/deploy-cloudflare.yml` builds and deploys on push to `main`; it can also be started manually from Actions.
 
 ### Publish to GitHub Pages
 
@@ -240,7 +245,7 @@ It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI r
 - **Cloud storage**: the adhd-me Supabase project; only syncs after sign-in.
 - Settings → Account: sign up / sign in with email and password; confirm the email once.
 - After sign-in, data syncs to Supabase (one JSON row per user, isolated by RLS); use the same email on another device.
-- Signed out or offline, data stays local and uploads after sign-in; “Use offline first” is remembered.
+- Signed out or offline, data stays local and uploads after sign-in; “Guest mode (local storage)” is remembered.
 - **Guest mode**: local only, never synced to the cloud; a warning appears before entering and a “Guest · local · sign in” chip sits above the sidebar footer. Clearing site data loses it.
 - Forgot password / resend confirmation are available; the recovery link opens an in-app “set a new password” panel.
 - Switching accounts backs up and clears the old local data before loading the new account; old data is never uploaded to the new account.

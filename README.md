@@ -4,9 +4,12 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/hooooolea/adhd-me?style=flat-square&label=stars)](https://github.com/hooooolea/adhd-me)
 [![在线版](https://img.shields.io/badge/online-Cloudflare%20Pages-2ea44f?style=flat-square)](https://plan.ejuerz.com/)
+[![release](https://img.shields.io/badge/release-v1.2.5-111?style=flat-square)](https://github.com/hooooolea/adhd-me/releases/tag/v1.2.5)
 [![macOS](https://img.shields.io/badge/macOS-app-111?style=flat-square&logo=apple)](#macos-桌面版)
 
-一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。数据只存在你自己的设备里。
+一天一页的「本子式」每日计划：**Time / Goals / Motivation / To-Do / Happiness** 五个区，左侧是日期存档和外观设置。本地优先：未登录只写本机，登录后同步到自己的 Supabase 云端。
+
+当前版本：**v1.2.5**（Web v56 / Mac App v56） · [更新记录](CHANGELOG.md)
 
 <p align="center"><img src="screenshots/core.png" alt="桌面版" width="560"></p>
 
@@ -48,7 +51,7 @@ python3 -m http.server 8000
 
 也可以不装，直接在 Safari 里用；只是没有独立窗口，清理 Safari 数据时记录更容易一起丢，建议仍然装到主屏并定期导出备份。
 
-## macOS 桌面版
+## macOS 桌面版（从源码构建）
 
 > Mac App 内嵌网页资源，不会自动从线上更新；网页改动后需要重新打包/替换 App，或下载最新 release。
 
@@ -144,6 +147,8 @@ open "mac/adhd-me.app"
 
 ## macOS 桌面版
 
+> App 内嵌网页资源；网页改动后需要重新打包/替换 App。App 启动会忽略 WebView 缓存，设置底部显示当前网页版本。
+
 实现：`mac/MenuBarPlanner.swift`（Swift + WKWebView）。
 
 - 标准 macOS 窗口，带**红 / 黄 / 绿**三个按钮：可关闭、最小化、缩放；窗口大小和位置会记住。
@@ -213,7 +218,7 @@ wrangler pages deploy dist --project-name adhd-me --branch main
 
 线上：<https://plan.ejuerz.com/>（Cloudflare Pages 自定义域名已生效）。
 
-自动部署：`.github/workflows/deploy-cloudflare.yml` 会在 push `main` 时构建并部署；需要给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN`（Pages:Edit）。没加 token 时该 workflow 会跳过。
+自动部署已启用：`.github/workflows/deploy-cloudflare.yml` 会在 push `main` 时构建并部署；也可以在 Actions 里手动 Run workflow。
 
 ### 发布到 GitHub Pages
 
@@ -244,7 +249,7 @@ bash scripts/bump-version.sh 46     # 或指定版本
 - **云端存储**：adhd-me 的 Supabase；只有登录后才会同步。
 - 设置 → 账号：邮箱 + 密码注册/登录；注册后点一次邮件确认。
 - 登录后数据同步到 Supabase（每个用户一行 JSON，RLS 隔离）；换设备登录同一邮箱即可。
-- 未登录/离线时继续写本机，联网登录后补传；「先离线使用」会被记住。
+- 未登录/离线时继续写本机，联网登录后补传；「游客模式（本地存储）」会被记住。
 - **游客模式**：只写本机、不同步云端；进入前会弹提醒，侧栏底部会常驻「游客 · 本地存储 · 登录」标记。清除浏览器数据会丢失。
 - 有「忘记密码 / 重发确认邮件」；恢复链接打开后可在 App 内设置新密码。
 - 切换账号时先备份旧本机数据、清空落盘，再从云端加载新账号；旧账号数据不会上传到新账号。

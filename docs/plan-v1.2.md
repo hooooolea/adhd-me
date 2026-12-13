@@ -42,5 +42,5 @@ flowchart TD
 - [ ] Cloudflare 开启 2FA
 - [ ] 腾讯云：换密码 / SSH key / fail2ban / ufw
 - [ ] 真实邮箱注册确认；iPhone 主屏 + Mac App 登录同步
-- [ ] 若要自动部署，给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN` secret
+- [x] 若要自动部署，给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN` secret
 - [ ] 决定 GitHub Pages 是否停用（现在和 Pages 两个 origin）
