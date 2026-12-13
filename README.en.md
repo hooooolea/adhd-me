@@ -28,7 +28,7 @@ python3 -m http.server 8000
 # open http://127.0.0.1:8000
 ```
 
-You can also open `index.html` directly in Chrome. If data does not persist after a refresh, use the local server approach instead (Safari has stricter storage rules for `file://`).
+Open it through an `http://` local server; CSP blocks external scripts under `file://`.
 
 ### Phone / iOS
 
@@ -166,9 +166,10 @@ Implemented in `mac/MenuBarPlanner.swift` (Swift + WKWebView).
 │   └── build.sh             # packaging script
 ├── tests/run.js            # 66 UI tests (jsdom)
 ├── package.json            # npm test
-├── .github/workflows/test.yml # CI
+├── .github/workflows/      # tests + Cloudflare Pages deploy
 ├── design/                 # icon / social-preview sources
-├── scripts/                 # version sync
+├── scripts/                 # version sync, web build
+├── docs/                    # manual verification, v1.2 roadmap
 ├── screenshots/            # README images
 ├── README.md               # Chinese
 ├── README.en.md            # English
@@ -206,6 +207,8 @@ wrangler pages deploy dist --project-name adhd-me --branch main
 
 Live at <https://adhd-me.pages.dev/>. Add `plan.ejuerz.com` under the Pages project → Custom domains.
 
+Auto-deploy: `.github/workflows/deploy-cloudflare.yml` builds and deploys on push to `main`; add a `CLOUDFLARE_API_TOKEN` GitHub Actions secret (Pages:Edit). Without it the workflow skips.
+
 ### Publish to GitHub Pages
 
 Pages is enabled for this repository (`main` branch, root). To update:
@@ -231,21 +234,28 @@ It syncs the `?v=N` query in `index.html` with `CACHE` / `CORE` in `sw.js`; CI r
 
 - Settings → Account: sign up / sign in with email and password; confirm the email once.
 - After sign-in, data syncs to Supabase (one JSON row per user, isolated by RLS); use the same email on another device.
-- Signed out or offline, data stays local and uploads after sign-in.
+- Signed out or offline, data stays local and uploads after sign-in; “Use offline first” is remembered.
+- Forgot password / resend confirmation are available; the recovery link opens an in-app “set a new password” panel.
+- Switching accounts backs up and clears the old local data before loading the new account; old data is never uploaded to the new account.
 - Multi-device edits are whole-document last-write-wins; per-item merging is planned.
-- Cloud config lives in `config.js` (public anon key); schema in `supabase/migrations/`.
+- CSP is enabled; cloud config lives in `config.js` (public anon key); schema in `supabase/migrations/`.
 
 ## Data & backup
 
-- All data lives in the browser's `localStorage`, keyed by date. Nothing is uploaded.
-- Data does not sync across browsers, devices, or after clearing browser data.
-- To move devices: **Export all (.json) → Import backup on the new device**.
+- Data starts in the browser's `localStorage` and works offline.
+- After sign-in it syncs to Supabase (one JSON row per user, isolated by RLS).
+- To move devices: sign in with the same email, or export/import a backup.
+- Multi-device edits are whole-document last-write-wins; per-item merging is planned.
 - Export a JSON file occasionally and keep it somewhere safe.
 
 ## Known limitations
 
-- Data is local only and does not sync.
-- Clearing browser data will lose entries — keep backups.
+- Without signing in, data is local only.
+- Multi-device edits are whole-document, not per-item merge.
+- Auth/sync E2E is currently manual; jsdom cannot cover real email/Supabase.
+- Supabase free-tier email has rate limits and inactive projects may pause.
+- Cloudflare Pages and GitHub Pages are separate origins with separate local data/sessions.
+- Clearing browser data will lose local entries — keep backups.
 - The artistic fonts rely on macOS system fonts; iPhone / Android may not have them and will fall back to regular fonts.
 - On phones the two-column layout uses small type and hides the periods column.
 

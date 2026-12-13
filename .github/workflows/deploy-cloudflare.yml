@@ -1,0 +1,46 @@
+name: deploy-cloudflare-pages
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Cloudflare token
+        id: cf
+        run: |
+          if [ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
+            echo "enabled=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=0" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN is not set; skipping Pages deploy"
+          fi
+
+      - name: Version check
+        if: steps.cf.outputs.enabled == '1'
+        run: bash scripts/bump-version.sh --check
+
+      - uses: actions/setup-node@v4
+        if: steps.cf.outputs.enabled == '1'
+        with:
+          node-version: 22
+
+      - name: Test
+        if: steps.cf.outputs.enabled == '1'
+        run: npm install && npm test
+
+      - name: Build web
+        if: steps.cf.outputs.enabled == '1'
+        run: bash scripts/build-web.sh
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.cf.outputs.enabled == '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 223c818ee40cd77788089b2dddd4f7dd
+          command: pages deploy dist --project-name adhd-me --branch main

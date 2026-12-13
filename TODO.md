@@ -1,35 +1,43 @@
 # TODO / 已知问题
 
-最后更新：2026-12-12（v1.1.0，Supabase 登录 + 云同步已上线）
+最后更新：2026-12-12（v1.2.0）
 
-## 已完成
+## v1.2.0 已完成
 
-- Supabase Auth：邮箱 + 密码注册/登录、邮件确认、退出登录
-- `public.planner` 表、RLS（`auth.jwt()->>'sub'`）、更新时间触发器
-- 登录后云同步；本地优先、离线可用；整份 JSON 后写覆盖
-- 设置里的账号状态；登录/注册/离线入口
-- Cloudflare Pages：<https://adhd-me.pages.dev/>（v49）
-- GitHub Pages 同步更新；Supabase 回调已放行两个 Pages / 本地端口
+- 账号切换隔离：旧本机数据备份 + 落盘清空，成功同步后才改 owner；界面同步清空
+- 离线偏好持久化；设置里可重新登录
+- 登录门禁/检查态：首屏不暴露本机内容
+- 忘记密码 / 重发确认 / 应用内设置新密码
+- 云端/本机冲突改成应用内弹层
+- 同步失败重试按钮 + 状态
+- 密码显示切换
+- CSP（脚本/连接/字体限制），导出下载已验证
+- 账号切换/离线/CSP/恢复密码/冲突弹层手动 E2E 已跑通
+- Cloudflare Pages 自动部署 workflow（缺 token 时跳过）
 
 ## 需要你操作
 
-- [ ] Cloudflare DNS 加一条 CNAME：`plan` → `adhd-me.pages.dev`（Proxied），或在 Pages → Custom domains 里点添加
-- [ ] 用真实邮箱在 Pages 上注册，点确认邮件，再登录；确认能同步
-- [ ] iPhone 添加到主屏 + 登录 + 改一条，Mac/另一设备登录看是否同步
-- [ ] 设置 → 退出登录，确认本机数据还在、重新登录能同步
-- [ ] 全部完成后 revoke 那个 `adhd-me-setup` Supabase access token
+- [ ] Cloudflare DNS：`plan` CNAME → `adhd-me.pages.dev`（Proxied）
+- [ ] 域名生效后告诉我，我切 Supabase Site URL 到 `plan.ejuerz.com`
+- [ ] Supabase 后台 revoke `adhd-me-setup` token；删除本地 `.secrets/supabase-service-role`（如果不再需要管理）
+- [ ] Cloudflare 开启 2FA
+- [ ] 腾讯云：换密码 / SSH key / fail2ban / ufw
+- [ ] 真实邮箱注册确认；iPhone 主屏 + Mac App 登录同步
+- [ ] 给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN`（Pages:Edit）以启用自动部署
+- [ ] 决定是否停用 GitHub Pages（目前和 Cloudflare Pages 两个 origin）
 
 ## 仍待处理
 
 - 多设备同时修改是整份 JSON 后写覆盖，没有逐条合并。
-- 忘记密码没有 UI；暂时在 Supabase 后台重置。
-- 自定义域名 `plan.ejuerz.com` 还没生效（等 CNAME）。
-- 浏览器 smoke 需要本机 Chrome；CI 只跑 jsdom + 版本检查。
+- Supabase 免费版默认邮件有频率限制，项目长期不活跃可能 pause。
+- 认证/同步 E2E 目前是手动；jsdom 覆盖不到真实邮箱和 Supabase。
 - 原生 PDF 的 createPDF 分页仍需在 App 里实际看一眼。
-- 纸纹上限 1.5 MB；大量笔记仍可能写满 localStorage。
-- 剩余 review 小项：manifest 细节、文件输入可访问性、手机小按钮、README 手机截图等。
+- 两个线上 origin 的本地数据/登录 session 分开。
+- `.wrangler-home` 的 OAuth token 仅本地；不要同步/提交。
+- `adhdme.previous` 是本机旧账号备份键，目前没有 UI 恢复入口。
 
 ## 参考
 
 - 手动验收：[docs/manual-verification.md](docs/manual-verification.md)
+- v1.2 路线图：[docs/plan-v1.2.md](docs/plan-v1.2.md)
 - Supabase SQL：[supabase/migrations/20261212000000_planner.sql](supabase/migrations/20261212000000_planner.sql)

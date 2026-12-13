@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>adhd-me · 每日计划</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
@@ -12,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="adhd-me">
 <link rel="stylesheet" href="fonts/msz.css">
-<link rel="stylesheet" href="styles.css?v=50">
+<link rel="stylesheet" href="styles.css?v=51">
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -211,6 +212,7 @@
       <div class="row wrap">
         <button class="ghost-btn small account-action hidden" id="account-login" data-i18n="authLoginToSync">登录以同步</button>
         <button class="ghost-btn small account-action hidden" id="auth-signout" data-i18n="authSignout">退出登录</button>
+        <button class="ghost-btn small account-action hidden" id="cloud-retry" data-i18n="authRetry">重试同步</button>
       </div>
     </div>
 
@@ -288,26 +290,50 @@
 </div>
 
 
-<div class="auth-screen hidden" id="auth-screen">
+<div class="cloud-choice hidden" id="cloud-choice">
+  <div class="choice-card">
+    <h3 data-i18n="cloudChoiceTitle">云端已有数据</h3>
+    <p class="hint" data-i18n="authCloudAsk">云端已有数据。确定用云端覆盖本机吗？取消则用本机覆盖云端。</p>
+    <div class="auth-actions">
+      <button class="ghost-btn" id="cloud-local" type="button" data-i18n="cloudUseLocal">用本机覆盖云端</button>
+      <button class="primary-btn" id="cloud-use" type="button" data-i18n="cloudUseCloud">使用云端</button>
+    </div>
+  </div>
+</div>
+
+<div class="auth-screen checking" id="auth-screen">
   <div class="auth-card">
     <div class="auth-brand" aria-hidden="true">adhd-me</div>
+    <p class="auth-checking" id="auth-checking" data-i18n="authChecking">正在检查登录…</p>
     <h2 data-i18n="authTitle">登录</h2>
     <p class="auth-sub" data-i18n="authSub">用邮箱登录，数据会在设备之间同步；也可以先离线使用。</p>
     <form id="auth-form">
       <label class="field"><span data-i18n="authEmail">邮箱</span><input id="auth-email" type="email" autocomplete="email" inputmode="email" required></label>
       <label class="field"><span data-i18n="authPassword">密码</span><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required></label>
+      <label class="check-line auth-show"><input type="checkbox" id="auth-show"><span data-i18n="authShow">显示密码</span></label>
       <div class="auth-actions">
         <button class="primary-btn" id="auth-signin" type="submit" data-i18n="authSignin">登录</button>
         <button class="ghost-btn" id="auth-signup" type="button" data-i18n="authSignup">注册</button>
       </div>
       <p class="auth-msg" id="auth-msg"></p>
     </form>
+    <div class="auth-links">
+      <button class="link-btn" id="auth-forgot" type="button" data-i18n="authForgot">忘记密码？</button>
+      <button class="link-btn" id="auth-resend" type="button" data-i18n="authResend">重发确认邮件</button>
+    </div>
+    <div class="auth-reset hidden" id="auth-reset">
+      <h2 data-i18n="authResetTitle">设置新密码</h2>
+      <p class="auth-sub" data-i18n="authResetHint">输入新密码后保存。</p>
+      <label class="field"><span data-i18n="authNewPassword">新密码</span><input id="auth-new-password" type="password" minlength="6"></label>
+      <label class="field"><span data-i18n="authConfirmPassword">确认密码</span><input id="auth-confirm-password" type="password" minlength="6"></label>
+      <div class="auth-actions"><button class="primary-btn" id="auth-reset-save" type="button" data-i18n="authSavePassword">保存密码</button></div>
+    </div>
     <button class="link-btn" id="auth-offline" type="button" data-i18n="authOffline">先离线使用</button>
   </div>
 </div>
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=50"></script>
+<script src="app.js?v=51"></script>
 </body>
 </html>

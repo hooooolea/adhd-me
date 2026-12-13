@@ -28,7 +28,7 @@ python3 -m http.server 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
 
-也可以直接用 Chrome 打开 `index.html`；若发现刷新后数据没保存，请改用本地起服务方式（Safari 对 `file://` 的存储限制较多）。
+本地请通过 `http://` 打开；CSP 会拦截 `file://` 下的外部脚本。
 
 ### 手机 / iOS
 
@@ -159,16 +159,20 @@ open "mac/adhd-me.app"
 .
 ├── index.html              # 页面结构
 ├── styles.css              # 布局、纸张材质、字体、手机适配
-├── app.js                  # 日期、五区交互、迁移、模板、备份、本地存储
+├── app.js                  # 日期、五区交互、迁移、模板、备份、登录/同步
+├── config.js               # 公开 Supabase URL + anon key
+├── vendor/supabase.js      # 本地 Supabase JS（不依赖 CDN）
+├── supabase/migrations/    # planner 表 + RLS
 ├── mac/
 │   ├── MenuBarPlanner.swift # 桌面外壳（Swift + WKWebView）
 │   ├── AppIcon.icns         # 应用图标
 │   └── build.sh             # 打包脚本
 ├── tests/run.js            # 66 项 UI 测试（jsdom）
 ├── package.json            # npm test
-├── .github/workflows/test.yml # CI
+├── .github/workflows/      # 测试 + Cloudflare Pages 部署
 ├── design/                 # 图标 / 社交预览源文件
-├── scripts/                 # 版本同步
+├── scripts/                 # 版本同步、Web 构建
+├── docs/                    # 手动验收、v1.2 路线图
 ├── screenshots/            # README 截图
 ├── README.md
 └── .gitignore              # 忽略打包出来的 .app 等
@@ -205,6 +209,8 @@ wrangler pages deploy dist --project-name adhd-me --branch main
 
 线上：<https://adhd-me.pages.dev/>。自定义域名 `plan.ejuerz.com` 在 Pages 项目 → Custom domains 添加。
 
+自动部署：`.github/workflows/deploy-cloudflare.yml` 会在 push `main` 时构建并部署；需要给 GitHub Actions 加 `CLOUDFLARE_API_TOKEN`（Pages:Edit）。没加 token 时该 workflow 会跳过。
+
 ### 发布到 GitHub Pages
 
 仓库也开启了 GitHub Pages（`main` 分支根目录）。更新流程：
@@ -230,9 +236,11 @@ bash scripts/bump-version.sh 46     # 或指定版本
 
 - 设置 → 账号：邮箱 + 密码注册/登录；注册后点一次邮件确认。
 - 登录后数据同步到 Supabase（每个用户一行 JSON，RLS 隔离）；换设备登录同一邮箱即可。
-- 未登录/离线时继续写本机，联网登录后补传。
+- 未登录/离线时继续写本机，联网登录后补传；「先离线使用」会被记住。
+- 有「忘记密码 / 重发确认邮件」；恢复链接打开后可在 App 内设置新密码。
+- 切换账号时先备份旧本机数据、清空落盘，再从云端加载新账号；旧账号数据不会上传到新账号。
 - 同一账号多设备同时修改时，整份数据后写覆盖；逐条合并仍在计划中。
-- 云端配置在 `config.js`（公开 anon key）；表结构见 `supabase/migrations/`。
+- CSP 已开启；云端配置在 `config.js`（公开 anon key）；表结构见 `supabase/migrations/`。
 
 ## 数据与备份
 
@@ -246,7 +254,9 @@ bash scripts/bump-version.sh 46     # 或指定版本
 
 - 未登录时数据只在本机；换设备需要登录或导出/导入。
 - 同一账号多设备同时改是整份覆盖，没有逐条合并。
-- 密码重置暂时没有独立 UI，可在 Supabase 后台重置。
+- 认证/同步 E2E 目前是手动测试；jsdom 测试覆盖不到真实邮箱和 Supabase。
+- Supabase 免费版默认邮件有频率限制，项目长期不活跃可能 pause。
+- Cloudflare Pages 和 GitHub Pages 两个 origin 的本地数据/登录 session 分开。
 - 清除浏览器数据会丢本机记录，务必保留备份。
 - 艺术字体依赖 macOS 系统字体；iPhone / Android 上可能没有同款，会回退成普通字体。
 - 手机双栏为了塞下布局，字号偏小，并隐藏了「节数」列。
